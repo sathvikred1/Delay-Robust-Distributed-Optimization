@@ -1,0 +1,22 @@
+{
+  "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+  "machine": "arm64",
+  "processor": "arm",
+  "logical_cpus": 14,
+  "python": "3.13.13 (main, Apr  7 2026, 18:19:01) [Clang 21.0.0 (clang-2100.0.123.102)]",
+  "packages": {
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "scikit-learn": "1.9.1",
+    "pandas": "3.1.1",
+    "matplotlib": "3.11.2",
+    "threadpoolctl": "3.8.0",
+    "pytest": "9.2.0",
+    "streamlit": "1.67.0"
+  },
+  "multiprocessing_start_method": "spawn",
+  "blas_threads_per_process": 1,
+  "clock": "time.perf_counter; monotonic, shared clock across local processes",
+  "cpu_model": "Apple M4 Pro",
+  "memory_bytes": "51539607552"
+}

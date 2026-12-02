@@ -1,0 +1,11 @@
+{
+  "parts": [
+    {
+      "file": "part-0000.csv.gz",
+      "rows": 49896,
+      "sha256": "12d7404ea090b63467958b26a4def19803a16c00a7e7c8d2a5cfa96388ccb730"
+    }
+  ],
+  "rows": 49896,
+  "csv_sha256": "c89242e14ad2b79cc9b5af44915239185d406a88344febfa480d68a6e06eae30"
+}

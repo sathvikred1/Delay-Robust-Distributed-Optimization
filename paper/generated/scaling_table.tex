@@ -1,0 +1,10 @@
+\begin{table}[t]
+\caption{Natural-execution vanilla async, native batches, five seeds. Ratios use the one-worker mean; they are local throughput ratios.}
+\label{tab:scaling}\centering\footnotesize
+\begin{tabular}{rrrr}\toprule
+Workers & Gradients/s & Ratio & Training loss\\\midrule
+1 & $5160 \pm 46$ & 1.00 & $0.51594 \pm 0.00002$ \\
+2 & $9191 \pm 43$ & 1.78 & $0.51595 \pm 0.00001$ \\
+4 & $15301 \pm 210$ & 2.97 & $0.51597 \pm 0.00004$ \\
+8 & $16805 \pm 230$ & 3.26 & $0.51595 \pm 0.00003$ \\
+\bottomrule\end{tabular}\end{table}

@@ -1,0 +1,174 @@
+{
+  "passed": true,
+  "pages": 7,
+  "pdf_sha256": "1b8fa22c367ccc5f9286bfbac72a9a989a6aef9c9d034c6f21ee432f52ac9111",
+  "all_fonts_embedded": true,
+  "font_rows": [
+    {
+      "name": "/IHAIZV+NimbusRomNo9L-Regu",
+      "type": "/Type1",
+      "embedded": true
+    },
+    {
+      "name": "/BZIVMZ+NimbusRomNo9L-ReguItal",
+      "type": "/Type1",
+      "embedded": true
+    },
+    {
+      "name": "/IXFAWU+NimbusRomNo9L-MediItal",
+      "type": "/Type1",
+      "embedded": true
+    },
+    {
+      "name": "/TQTHRL+NimbusRomNo9L-Medi",
+      "type": "/Type1",
+      "embedded": true
+    },
+    {
+      "name": "/YEUUOC+CMMI10",
+      "type": "/Type1",
+      "embedded": true
+    },
+    {
+      "name": "/AKHCZK+CMMI7",
+      "type": "/Type1",
+      "embedded": true
+    },
+    {
+      "name": "/VDVGTR+CMSY10",
+      "type": "/Type1",
+      "embedded": true
+    },
+    {
+      "name": "/CAFSZL+MSBM10",
+      "type": "/Type1",
+      "embedded": true
+    },
+    {
+      "name": "/DDIEWW+CMR7",
+      "type": "/Type1",
+      "embedded": true
+    },
+    {
+      "name": "/FKPJSN+CMR10",
+      "type": "/Type1",
+      "embedded": true
+    },
+    {
+      "name": "/PVTTLK+CMEX10",
+      "type": "/Type1",
+      "embedded": true
+    },
+    {
+      "name": "/JAGKKY+CMSY5",
+      "type": "/Type1",
+      "embedded": true
+    },
+    {
+      "name": "/NOMARO+CMMI5",
+      "type": "/Type1",
+      "embedded": true
+    },
+    {
+      "name": "/KPXLOM+CMSY7",
+      "type": "/Type1",
+      "embedded": true
+    },
+    {
+      "name": "/UTACNV+MSAM10",
+      "type": "/Type1",
+      "embedded": true
+    },
+    {
+      "name": "/FZDNHS+CMSY8",
+      "type": "/Type1",
+      "embedded": true
+    },
+    {
+      "name": "/DZGKAF+CMR8",
+      "type": "/Type1",
+      "embedded": true
+    },
+    {
+      "name": "/GJMHKB+CMMI8",
+      "type": "/Type1",
+      "embedded": true
+    },
+    {
+      "name": "/NITCSQ+CMSY6",
+      "type": "/Type1",
+      "embedded": true
+    },
+    {
+      "name": "/UBBQTN+CMR6",
+      "type": "/Type1",
+      "embedded": true
+    },
+    {
+      "name": "/CTWWHN+DejaVuSans-Oblique",
+      "type": "/Type0",
+      "embedded": true
+    },
+    {
+      "name": "/EISDZC+DejaVuSans",
+      "type": "/Type0",
+      "embedded": true
+    },
+    {
+      "name": "/LPOGEQ+NimbusMonL-Regu",
+      "type": "/Type1",
+      "embedded": true
+    },
+    {
+      "name": "/CTWWHN+DejaVuSans-Oblique",
+      "type": "/Type0",
+      "embedded": true
+    },
+    {
+      "name": "/BLNTCI+DejaVuSans",
+      "type": "/Type0",
+      "embedded": true
+    },
+    {
+      "name": "/EQWDWA+DejaVuSans",
+      "type": "/Type0",
+      "embedded": true
+    },
+    {
+      "name": "/FDTBXX+DejaVuSans",
+      "type": "/Type0",
+      "embedded": true
+    },
+    {
+      "name": "/CTWWHN+DejaVuSans-Oblique",
+      "type": "/Type0",
+      "embedded": true
+    },
+    {
+      "name": "/CYTFQF+DejaVuSans",
+      "type": "/Type0",
+      "embedded": true
+    }
+  ],
+  "author_order_verified": true,
+  "visual_inspection": "All seven pages rendered at 2000 pixels and visually inspected; no clipping, overlap, or missing glyphs observed.",
+  "errors": [],
+  "pages_visually_reviewed": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "render_sha256": {
+    "1": "41426c09c623defc870e8bd129d2f9e6d6b5cb30c8083b5e99bf619b4f0d192c",
+    "2": "a44109850c2a9492d67aa12e46581fa545062163a92bf1e9c081dafbe352eddb",
+    "3": "021f1e942af33e93b69d8661b53b1ead435eed3bf7f7b697f9bb227b623ff00f",
+    "4": "575b821d70beab1c97183ed597ae9a259551dbf558e400802c36e4b549ba5c89",
+    "5": "902f913c0ed1e4e4c8b001ff0bd1f63c5f80bcf4de26524d19a0e355bcab456d",
+    "6": "714fe5fa07e4e7f849e191b2624952ec58c80e0e185884396e0d28280dc06b89",
+    "7": "594d38cefb760c5d249c467bdc9b68ee9287d8d945d4f8e2f1a7f36d2b4ddb2e"
+  }
+}

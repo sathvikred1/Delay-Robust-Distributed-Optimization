@@ -1,0 +1,26 @@
+{
+  "parts": [
+    {
+      "file": "part-0000.csv.gz",
+      "rows": 50000,
+      "sha256": "6cbe294067742b5c56ecb807e1f3d45759536a57a038979a3bfe646ed46db12f"
+    },
+    {
+      "file": "part-0001.csv.gz",
+      "rows": 50000,
+      "sha256": "9d932fdd61dd8c476bb9f8373fbaf0998bd7ecda93160e02c20a4eb32ea9c3a8"
+    },
+    {
+      "file": "part-0002.csv.gz",
+      "rows": 50000,
+      "sha256": "6ef7565147ca6c6955613aafbde800f1e72b4a1cf7d2f8e1bab24266472124fd"
+    },
+    {
+      "file": "part-0003.csv.gz",
+      "rows": 17311,
+      "sha256": "617ef7b928e75ba88734372b18cc6c6f94081b7ffd691a0021cae183730b3b07"
+    }
+  ],
+  "rows": 167311,
+  "csv_sha256": "78e0894c3598740d90ecce3949f4b8592f47d5d4fff152bd49465f97e38b8773"
+}

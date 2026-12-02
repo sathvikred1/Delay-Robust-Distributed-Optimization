@@ -1,0 +1,131 @@
+\documentclass[conference]{IEEEtran}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,booktabs,graphicx,url}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{
+ pdftitle={An Empirical Study of Delay-Robust SGD on a Single-Machine Parameter Server},
+ pdfauthor={Surya Teja Pulletikurthy and Sathvik Reddy Musuku},
+ pdfsubject={Measured delay-aware stochastic optimization with real local worker processes},
+ pdfkeywords={asynchronous SGD, gradient staleness, parameter server, CoverType}}
+\newtheorem{proposition}{Proposition}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\R}{\mathbb{R}}
+\input{generated/macros.tex}
+\title{An Empirical Study of Delay-Robust SGD on a Single-Machine Parameter Server}
+\author{\IEEEauthorblockN{Surya Teja Pulletikurthy and Sathvik Reddy Musuku}
+\IEEEauthorblockA{\textit{University of Georgia}}}
+\begin{document}
+\maketitle
+\begin{abstract}
+\input{generated/abstract.tex}
+\end{abstract}
+\begin{IEEEkeywords}
+asynchronous optimization, stochastic gradient descent, gradient staleness, parameter server, multiprocessing
+\end{IEEEkeywords}
+
+\section{Introduction}
+Parallel training creates a coordination problem when workers finish gradient computations at different times. A synchronous server obtains a consistent round of gradients but waits for the slowest worker. An asynchronous server can use the next available result, although that result may describe an older model. Filtering and aggregation offer ways to control this exchange between timely progress and outdated information. Their practical effects depend on both the optimization rule and the system that produces the gradients.
+
+This paper studies those effects in a local parameter-server implementation. We compare synchronous SGD, vanilla asynchronous SGD, delay-filtered asynchronous SGD, and fixed-size asynchronous mini-batching. The methods train the same binary logistic-regression objective using real Python worker processes. Controlled sleeps introduce worker heterogeneity, while timestamps record actual execution and result delivery. Consequently, the measurements include local scheduling and interprocess overhead, rather than treating each worker completion as a simulated event.
+
+Our contribution is an auditable experimental study, not a new optimization algorithm. First, we implement and test immutable model snapshots, delayed-gradient application, admission deadlines, and complete accounting of rejected and unfinished work. Second, we separate native worker batches from comparisons matched on examples per optimizer update. Third, a prespecified study evaluates five primary seeds, worker scaling, and learning-rate sensitivity. The artifact package retains models, checkpoint states, compressed events, configurations, and independent verification results. Numerical claims in this manuscript are generated from those records.
+
+The study addresses four questions: how slow workers affect progress within a fixed training budget; how filtering changes useful work and staleness; whether mini-batching behaves differently when effective batches are matched; and how throughput changes with the number of local workers. We interpret results within the tested hardware, objective, and timing policy. A single-machine experiment cannot establish performance on a networked cluster or the optimal-time guarantees of the motivating papers.
+
+\section{Related Work and Implementation Scope}
+Mishchenko et al.~\cite{mishchenko2022} analyze asynchronous SGD under arbitrary delays using worker-count-dependent guarantees and delay-adaptive step sizes. Ringmaster ASGD~\cite{ringmaster2025} rejects gradients beyond a staleness threshold; its Algorithm~4 allows obsolete work to finish, whereas Algorithm~5 can stop such computations. Our filtered mode follows the non-cancelling update mechanism after the threshold translation established below. We use experimental step sizes and do not instantiate the paper's optimality prescriptions.
+
+Attia et al.~\cite{attia2025} develop asynchronous mini-batching and a quantile-adaptive sweep. Their Algorithm~1 collects gradients for the current optimizer query; the practical experimental variant permits two optimizer updates of age. Our policy admits up to five updates and always aggregates four accepted gradients. It therefore studies a related fixed policy, not either exact variant or the adaptive Algorithm~2.
+
+These distinctions determine what the experiments can support. Real processes and a different dataset extend the empirical setting, but do not substitute for implementing an adaptive algorithm. The paper-to-code mapping is explicit: synchronous and vanilla async provide baselines; filtered async implements the Ringmaster Algorithm~4 mechanism with configurable parameters; fixed mini-batching is an independently declared variant. No convergence theorem is inferred from the unit tests or the measured loss curves.
+
+\section{Objective and Update Policies}
+\subsection{Binary Logistic Regression}
+Let $x_i\in\R^{d+1}$ contain standardized features and an appended intercept, and let $y_i\in\{0,1\}$. The parameter vector is $w\in\R^{d+1}$, with its last entry representing the intercept. We minimize
+\begin{equation}
+ F(w)=\frac{1}{n}\sum_{i=1}^{n}\!\left[\log(1+e^{x_i^\top w})-y_i x_i^\top w\right]
+       +\frac{\lambda}{2}\|w_{1:d}\|_2^2 .
+\end{equation}
+The intercept is not regularized. For a worker batch $S$ of size $m$, sampled uniformly with replacement, the returned gradient is
+\begin{equation}
+ g(w;S)=\frac{1}{m}\sum_{i\in S}(\sigma(x_i^\top w)-y_i)x_i
+       +\lambda(w_{1:d},0),
+\end{equation}
+where $\sigma(z)=(1+e^{-z})^{-1}$. A worker computes this vector using a copied snapshot $w_v$. The server applies an accepted vector to its current state, never recomputing it at newer weights.
+
+\subsection{Four Server Policies}
+Let $k$ denote applied optimizer updates. A returned gradient tagged with snapshot version $v$ has staleness $\delta=k-v$. Only an applied update increments $k$.
+
+\emph{Synchronous SGD} dispatches the same snapshot to all $W$ workers, averages one gradient from each, and updates once. Fast workers remain idle until the round completes. \emph{Vanilla async} applies every in-budget result immediately and restarts its worker on the latest model. \emph{Filtered async} accepts only $\delta\leq\tau$, for $\tau\in\{2,5,10\}$, and restarts the worker even after rejection. \emph{Fixed async mini-batching} accepts $\delta\leq5$, averages four accepted vectors, and applies one update. A fast worker may contribute more than once to a group. The server model is fixed while that group fills.
+
+All applied steps have the form $w\leftarrow w-\eta\bar g$. The primary learning rate is $\eta=0.05$ and $\lambda=0.001$. An incomplete group is retained as pending work when training ends, rather than applied as a free final update.
+
+\subsection{Supporting Properties}
+\begin{proposition}[Worker-gradient expectation]
+For a fixed snapshot $w$ and uniform sampling with replacement, $\E[g(w;S)\mid w]=\nabla F(w)$.
+\end{proposition}
+\emph{Proof.} Each sampled data gradient has expectation equal to the empirical mean. Linearity of expectation gives the batch mean, and the deterministic regularizer contributes its exact derivative. This statement concerns the worker's snapshot; it does not make a stale gradient unbiased at the server's current model. Arrival and filtering can also select a nonuniform subset of returned results. $\square$
+
+\begin{proposition}[Threshold equivalence]
+For integer staleness, the project rule $\delta\leq\tau$ equals Ringmaster Algorithm~4's rule $\delta<R$ when $R=\tau+1$.
+\end{proposition}
+\emph{Proof.} An integer is at most $\tau$ exactly when it is strictly less than $\tau+1$. The tested cutoffs therefore correspond to $R=3,6,11$. This equivalence concerns acceptance, not the theorem's parameter selection. $\square$
+
+\begin{proposition}[Successful-run accounting]
+After a successfully completed run has drained outstanding tasks, let $C,A,D,U,P$ count returned, accepted, discarded, used, and pending gradients. For a fixed group size $G$ and $K$ updates,
+\begin{equation}
+ C=A+D,\qquad A=U+P,\qquad U=GK,\qquad 0\leq P<G.
+\end{equation}
+\end{proposition}
+\emph{Proof.} Every result is classified once. Acceptance adds one vector to the buffer. Reaching $G$ vectors transfers exactly $G$ from pending to used and increments the update count once. Rejection and post-budget draining change neither the buffer nor model. Induction from zero counts establishes the identities. Successful draining also equates dispatched and returned tasks. $\square$
+
+These are implementation properties, not novel optimality results. Independent checks enforce them alongside version transitions, snapshot fingerprints, and deadline eligibility.
+
+\section{System and Measurement Design}
+\subsection{Processes, Snapshots, and Deadlines}
+The parent process owns the model. Spawned workers read training arrays through read-only shared memory. Bounded queues transport snapshot copies and returned gradients. Native numerical-library threads are limited to one per process. A copied snapshot is made before queue serialization, preventing later parent mutations from changing a worker's task.
+
+The training clock begins after worker readiness and initial scoring. One handler-entry timestamp determines both event admission and the recorded arrival time. Events at or beyond the deadline are excluded. The clock is refreshed before dispatch, and every dispatch has its own guard. This repairs a check/use inconsistency exposed by delaying handler entry after an earlier cutoff check. An admitted atomic update may finish after the nominal cutoff; the policy is an admission deadline, not a hard real-time guarantee.
+
+Workers are drained after stopping. Late results are logged as after-budget and never update the model. Their computation remains visible in total work, while in-budget throughput excludes them. Startup, initial evaluation, draining, shutdown, checkpoint collection, and deferred scoring are recorded separately. End-to-end time must therefore be distinguished from the nominal training budget.
+
+\subsection{Deferred Evaluation}
+During the new study, the server copies the weights and counters at approximately 50-ms intervals. It scores these stored states after the timed run and worker shutdown. Copying overhead remains inside the training clock; full-data evaluation does not interrupt training. Actual checkpoint timestamps are retained, so a delayed checkpoint is not assigned its intended schedule time. Initial and final states are also recorded.
+
+Curves align seeds only over their common observed support. Step displays carry forward the last recorded checkpoint and do not establish behavior between checkpoints or sub-50-ms convergence times. This measurement policy differs from the historical three-second study's online evaluation; the two datasets of measurements are not pooled.
+
+\subsection{Data and Experimental Factors}
+The main task uses all 581,012 CoverType records and 54 features~\cite{covertype}, loaded through scikit-learn~\cite{sklearn}. The target is Lodgepole Pine (original class~2) versus all other classes. Fixed stratified splits contain 406,708 training, 87,152 validation, and 87,152 test records, using split seeds 2027 and 2028. Scaling is fitted on training data alone. The prepared arrays contain 55 columns after adding the intercept. An earlier 36-run Breast Cancer demonstration~\cite{breast} remains an implementation check, not evidence for the new main benchmark.
+
+Natural execution adds no artificial sleep. Severe conditions request a 25-ms sleep after each gradient calculation in the last $\max(1,\lfloor W/4\rfloor)$ workers. Thus, two of eight workers are deliberately slow in the primary comparisons. Actual sleep duration can exceed the request under operating-system scheduling and is recorded separately. These are controlled sleeps layered on measured local execution, not observations of naturally occurring cluster failures.
+
+Native batching uses $m=1024$ examples per worker gradient. Its effective update batch is $Wm$ for sync, $m$ for vanilla/filtered async, and $4m$ for mini-batching. Matched batching fixes this effective size to 1024: at eight workers, sync uses $m=128$, vanilla/filtered async use $m=1024$, and mini-batching uses $m=256$. This controls examples per update, but changes per-message work and does not equalize queue overhead or total computation.
+
+\input{generated/protocol_table.tex}
+The frozen grid has 120 primary runs, 15 additional scaling runs, and 36 validation-only sensitivity runs. Primary seeds are 101--105. Scaling reuses the primary native eight-worker baseline and adds 1, 2, and 4 workers for vanilla async. Sensitivity uses separate seeds 201 and 202 with rates 0.01, 0.05, and 0.1. Primary rates remain fixed regardless of sensitivity outcomes. All configurations are shuffled with order seed 2028. Identical async settings occurring in separate regime blocks are not pooled to inflate the seed count.
+
+Final test metrics are computed only for primary/scaling models; sensitivity is validation-only. The test split was already reported in earlier project work, so it is held out from training but is not described as previously unseen to the researchers. Neither test scores nor measured outcomes choose the run allocation. The hardware and environment are recorded with the artifacts: \HardwareSummary.
+
+\section{Results}
+\input{generated/results.tex}
+
+\section{Verification and Reproducibility}
+\input{generated/verification.tex}
+The evidence chain separates software behavior from scientific interpretation. Hand-computable tests check gradients, stale snapshots, filtering, grouping, deadlines, worker errors, and cleanup. Artifact checks compare logs with summaries, reconstruct compressed records, verify source hashes, recalculate aggregates, and check model-version arithmetic. A separate scorer reloads the dataset and final weights to recompute scores. These checks support provenance and internal consistency; they do not prove that a method is universally superior.
+
+Each completed run is committed as an immutable artifact directory before its completion marker is recorded. Resume verifies configuration and checksums against the frozen protocol. Interrupted work is kept separately and is not silently counted as complete. Exact source snapshots accompany the measurements because the current checkout may later change. Operating-system scheduling remains nondeterministic despite fixed data and sampling seeds.
+
+\section{Limitations and Threats to Validity}
+The implementation runs on one shared-memory workstation. It includes local scheduling, queue serialization, CPU contention, and checkpoint collection, but does not measure network costs, heterogeneous physical machines, or distributed failure recovery. Sequential execution and a frozen shuffled order reduce some experiment-order effects; they do not reserve the machine or eliminate thermal and background-load variation. Recorded load averages document conditions without identifying all sources of interference.
+
+Ten-second runs are longer than the historical experiments but remain short. Five primary seeds permit descriptive mean/standard-deviation comparisons, not broad significance claims. The sensitivity phase has only two seeds. One convex binary task and one common primary step size limit generalization to neural networks, alternative objectives, and separately tuned optimizers. Random row splits may overestimate transfer to geographically distinct forest regions. Further tuning would require care because the test split has already been inspected.
+
+Matched batches remove one confound, but timing, total examples, stochastic arrival order, and message sizes still differ. Work axes count sampled examples with repetition, not unique dataset coverage. Mini-batch staleness is measured in larger optimizer updates, so its numeric age is not a batch-matched measure of elapsed time. Rejection rates include only stale in-budget arrivals when comparing filtering; late draining is reported separately.
+
+Finally, the fixed mini-batch rule differs from the motivating paper, and Ringmaster's theoretical step-size and threshold prescriptions are not established here. We make no adaptive-quantile or optimal-time claim. Independent verification cannot rule out all implementation mistakes or resolve the external-validity limits of a local benchmark.
+
+\section{Conclusion}
+\input{generated/conclusion.tex}
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+\end{document}

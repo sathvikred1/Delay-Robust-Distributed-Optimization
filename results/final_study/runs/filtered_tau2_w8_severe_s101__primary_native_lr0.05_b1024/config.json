@@ -1,0 +1,20 @@
+{
+  "method": "filtered",
+  "workers": 8,
+  "scenario": "severe",
+  "seed": 101,
+  "time_budget": 10.0,
+  "learning_rate": 0.05,
+  "sample_batch_size": 1024,
+  "threshold": 2,
+  "minibatch_gradients": 4,
+  "evaluation_interval": 0.05,
+  "startup_timeout": 60.0,
+  "task_timeout": 30.0,
+  "shutdown_timeout": 5.0,
+  "max_updates": null,
+  "worker_delays": null,
+  "evaluation_mode": "deferred",
+  "study_phase": "primary",
+  "batch_regime": "native"
+}

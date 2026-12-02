@@ -1,0 +1,48 @@
+
+\subsection{Fixed-Budget Quality and Progress}
+Table~\ref{tab:primary} reports severe-delay endpoints separately for native and matched batches. The zero-model training loss is $\log 2\approx0.69315$; 171 of 171 final-study runs finish below it. In the native comparison, sync ends at mean loss 0.53586, versus 0.51596 for vanilla async. The corresponding matched values are 0.53614 and 0.51595. Matching examples per update therefore does not remove the observed endpoint difference under this budget, although it changes gradient variance and message cost.
+
+Matched sync completes 284.2 updates on average under severe delay, compared with 25792.0 under natural execution. Its in-budget throughput changes from 20634 to 228 gradients/s. Matched vanilla async changes from 16779 to 16868 gradients/s. These numbers describe the specified server and delay pattern; a larger update count is not itself a quality guarantee.
+
+\input{generated/primary_table.tex}
+\begin{figure*}[t]\centering
+\includegraphics[width=\textwidth]{figures/early_progress.pdf}
+\caption{First second of severe-delay training, eight workers. Curves carry the last recorded state; bands show sample SD over five seeds. Checkpoints are approximately 50 ms apart. Native and matched batches are separate experiments.}
+\label{fig:early}\end{figure*}
+
+Figure~\ref{fig:early} shows early recorded progress, where the timing policy matters most. Much of the decrease occurs before the ten-second endpoint. Exact sub-checkpoint convergence times are not identified. Across matched severe-delay policies, mean test accuracy spans 73.14--75.70\%. Under natural execution, the twelve method/regime mean training losses range from 0.51587 to 0.51597. Complete natural-execution strata and all seed-level validation/test metrics are supplied with the paper. These endpoint scores complement training loss, rather than providing a second opportunity to tune the configuration.
+
+\subsection{Filtering, Aggregation, and Work}
+In matched severe-delay runs, $\tau=2$ rejected 48.94\% and ended at loss 0.51596; $\tau=5$ rejected 15.47\% and ended at loss 0.51593; $\tau=10$ rejected 0.76\% and ended at loss 0.51594. The spread between those threshold-level mean losses is 0.000023. Loss, rejection, and seed variability should be read together: discarding more stale gradients need not improve this objective's final loss. Rejected work still occupies worker and server resources.
+
+Matched fixed mini-batching finishes at mean loss 0.51596, with 48278 applied updates and 0.33\% stale rejection. Its four accepted vectors may come from repeated contributions by a fast worker. Matching its effective batch to vanilla async does not turn it into the fresh-query algorithm of Attia et al. Figure~\ref{fig:work} compares the same matched runs against both applied updates and sampled-example work. The example axis includes repeated sampling and work later rejected; pending accepted vectors have not yet affected the model. Different methods can occupy different horizontal ranges, which limits comparisons beyond shared support.
+
+\begin{figure*}[t]\centering
+\includegraphics[width=\textwidth]{figures/matched_work.pdf}
+\caption{Severe-delay matched-batch progress against updates and example work, eight workers and five seeds. Symmetric-log axes retain the zero state. Each policy is drawn only over its seeds' common support. These are last-observed checkpoint displays, not fitted convergence rates.}
+\label{fig:work}\end{figure*}
+
+\subsection{Worker Scaling}
+Table~\ref{tab:scaling} and Fig.~\ref{fig:scaling} isolate natural-execution vanilla async with native batches. The highest observed mean throughput occurs at 8 workers. Eight workers achieve a 3.26 ratio relative to one worker, and a 1.10 ratio relative to four. These are measured ratios, not extrapolated speedups. Only the native primary eight-worker rows are reused; the separate matched async block is not added as extra seeds. More processes increase parallel gradient capacity while also sharing the parent, memory system, and queues.
+\input{generated/scaling_table.tex}
+\begin{figure}[t]\centering
+\includegraphics[width=\columnwidth]{figures/worker_scaling.pdf}
+\caption{Natural-execution vanilla-async throughput. Points are five-seed means; bars are sample SD. Batches contain 1024 examples per worker result.}
+\label{fig:scaling}\end{figure}
+
+\subsection{Staleness and Learning-Rate Sensitivity}
+For matched vanilla async, mean arrival age is 7.00 updates and the mean of run maxima is 598.8 under severe delay. Natural execution gives 7.00 and 24.8, respectively. An ordinary mean can therefore hide a long tail. Figure~\ref{fig:stale} reports arrival ages before filtering: it describes what reaches the server, not only what is accepted. Accepted filtered results remain bounded by their declared cutoff. Sync's accepted age is zero by construction. Mini-batch ages count its own applied aggregate updates and should not be equated with the elapsed time or update size of another method.
+
+\begin{figure*}[t]\centering
+\includegraphics[width=\textwidth]{figures/staleness.pdf}
+\caption{In-budget arrival staleness under severe delay. F2/F5/F10 denote inclusive thresholds; MB denotes fixed mini-batching. Bars show five-seed means with sample SD, using a symmetric-log vertical scale. Right: mean of per-run maxima.}
+\label{fig:stale}\end{figure*}
+
+Figure~\ref{fig:sensitivity} gives a separate three-second, two-seed sensitivity check. Across the six policies and three rates, mean final validation loss ranges from 0.51638 to 0.63812. Budgets and seeds differ from the main comparison, so these endpoints are not pooled with it. The primary rate remains 0.05. Two seeds and three rates provide exploratory evidence of parameter dependence, not method-specific optimal tuning. No sensitivity test scores are produced.
+\begin{figure}[t]\centering
+\includegraphics[width=\columnwidth]{figures/sensitivity.pdf}
+\caption{Validation-only sensitivity: eight workers, severe delay, matched batches, three-second budgets. Each point is the mean of seeds 201 and 202; bars show sample SD. The main learning rate is unchanged.}
+\label{fig:sensitivity}\end{figure}
+
+\subsection{Measurement Costs}
+Across the 135 ten-second primary/scaling runs, mean process startup is 0.928 s and deferred checkpoint scoring is 2.461 s per run. Snapshot collection itself takes 0.972 ms on average in aggregate per run, inside the training clock. Mean end-to-end run time is 13.849 s; artifact writing adds suite-level time. Deferred scoring avoids repeatedly blocking training on a full-data evaluation, but still has a real execution cost outside it. The hardware load average before runs ranges from 2.08 to 5.40; background activity was not experimentally controlled.

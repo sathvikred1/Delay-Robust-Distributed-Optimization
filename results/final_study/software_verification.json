@@ -1,0 +1,7 @@
+{
+  "passed": true,
+  "passed_tests": 49,
+  "exit_code": 0,
+  "command": "python -m pytest -q",
+  "output": "software_test_output.txt"
+}
