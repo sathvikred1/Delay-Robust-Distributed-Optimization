@@ -12,6 +12,14 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from real_workers.data import load_dataset
 
 
+def score_split(x, y, parameters, l2):
+    """Separate scoring implementation; do not call the training evaluator."""
+    logits = x @ parameters
+    penalty = l2 * float(parameters[:-1] @ parameters[:-1]) / 2
+    return (float(np.mean(np.logaddexp(0, logits)-y*logits)+penalty),
+            float(np.count_nonzero((logits >= 0) == y)/len(y)))
+
+
 def verify_models(directory, cache_dir):
     directory = Path(directory)
     manifest = json.loads((directory / "experiment_config.json").read_text())
@@ -31,16 +39,22 @@ def verify_models(directory, cache_dir):
                 errors.append("Saved model IDs differ from measured run IDs")
             for row in raw.itertuples():
                 parameters = models[row.run_id]
-                metrics = data.problem.evaluate(parameters)
-                logits = data.x_test @ parameters
-                metrics["test_loss"] = float(np.mean(np.logaddexp(0, logits) - data.y_test * logits) +
-                    0.5 * data.problem.l2 * np.dot(parameters[:-1], parameters[:-1]))
-                metrics["test_accuracy"] = float(np.mean((logits >= 0) == data.y_test))
+                metrics = {}
+                for prefix, x, y in [("training", data.problem.x_train, data.problem.y_train),
+                                     ("validation", data.problem.x_validation, data.problem.y_validation)]:
+                    loss, accuracy = score_split(x, y, parameters, data.problem.l2)
+                    metrics.update({prefix+"_loss":loss, prefix+"_accuracy":accuracy})
+                if getattr(row, "study_phase", "") != "sensitivity":
+                    loss, accuracy = score_split(data.x_test, data.y_test, parameters, data.problem.l2)
+                    metrics.update(test_loss=loss, test_accuracy=accuracy)
                 for name, value in metrics.items():
+                    if name.startswith("test_") and getattr(row, "study_phase", "") == "sensitivity":
+                        continue
                     if not np.isclose(value, getattr(row, name), rtol=1e-10, atol=1e-12):
                         errors.append(f"Saved model score differs: {row.run_id}, {name}")
     report = dict(passed=not errors, dataset_fingerprint_matches=fingerprint_matches,
                   models_checked=len(raw), errors=errors,
+                  test_models_checked=int(raw.study_phase.ne("sensitivity").sum()) if "study_phase" in raw else len(raw),
                   metrics=["training_loss", "validation_loss", "training_accuracy", "validation_accuracy", "test_loss", "test_accuracy"])
     (directory / "model_verification.json").write_text(json.dumps(report, indent=2) + "\n")
     if errors:

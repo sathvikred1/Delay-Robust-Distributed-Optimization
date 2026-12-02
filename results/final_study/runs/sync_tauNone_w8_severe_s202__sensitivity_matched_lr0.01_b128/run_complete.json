@@ -1,0 +1,32 @@
+{
+  "run_id": "sync_tauNone_w8_severe_s202__sensitivity_matched_lr0.01_b128",
+  "configuration": {
+    "method": "sync",
+    "workers": 8,
+    "scenario": "severe",
+    "seed": 202,
+    "time_budget": 3.0,
+    "learning_rate": 0.01,
+    "sample_batch_size": 128,
+    "threshold": null,
+    "minibatch_gradients": 4,
+    "evaluation_interval": 0.05,
+    "startup_timeout": 60.0,
+    "task_timeout": 30.0,
+    "shutdown_timeout": 5.0,
+    "max_updates": null,
+    "worker_delays": null,
+    "evaluation_mode": "deferred",
+    "study_phase": "sensitivity",
+    "batch_regime": "matched"
+  },
+  "files": {
+    "config.json": "35d33d80aa40953b922a99d17272630ce3919f1f352e5e38cfc3d0c1f2e58a65",
+    "gradient_event_parts/index.json": "f915f717f7c005dce3e296e911935ef483f022b4dae63d9c46508e056291a4aa",
+    "gradient_event_parts/part-0000.csv.gz": "ea65286c1083d1055f856bd0131cd3b1879621f5bd133e0ebe51750212273434",
+    "model.npz": "7f182526f240a058c226c046bf1aa760cf6ef8518732d3ba3d91ef714219032e",
+    "summary.json": "4b23d97dbeb084a061bbdefb18b84e4f264117a44fce2869434745a33b1bcd38",
+    "training_history.csv": "df8d87b145a89e95c19a55b9e78149e85a8839f60d58d7686c24e4f430c04a97",
+    "worker_timing.csv": "5a430e9a3de2ab74e8fe83dbcb41b7c391630727bc1502a3d71318cf683143a4"
+  }
+}

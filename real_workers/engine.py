@@ -24,6 +24,19 @@ def array_hash(array):
     return hashlib.sha256(np.ascontiguousarray(array).tobytes()).hexdigest()
 
 
+def _admission_time():
+    """Single timestamp used for both eligibility and event provenance."""
+    return time.perf_counter()
+
+
+EVENT_COLUMNS = ["worker_id", "pid", "task_id", "snapshot_version", "snapshot_sha256",
+                 "gradient_sha256", "compute_seconds", "injected_delay_seconds",
+                 "requested_delay_seconds", "batch_size", "dispatched_seconds", "start_seconds",
+                 "finish_seconds", "arrival_seconds", "task_elapsed_seconds",
+                 "dispatch_to_start_seconds", "result_delivery_seconds", "arrival_version",
+                 "staleness", "accepted", "reason", "in_budget", "update_applied", "version_after"]
+
+
 def _worker(worker_id, descriptors, inputs, outputs, seed, delay, l2):
     handles = []
     try:
@@ -166,22 +179,25 @@ class RealResult:
     worker_timing: pd.DataFrame
     final_parameters: np.ndarray
     summary: dict
+    parameter_history: np.ndarray | None = None
 
 
 def run(problem, config):
     """Equal wall-clock training budgets; startup and draining reported separately.
 
-    Evaluation runs in the parent while workers continue. Its cost remains inside
-    the training clock. Results returned after stopping are drained and counted,
-    but never update the model. A partial accepted group is not flushed.
+    Online evaluation counts against training time. Deferred mode only copies
+    model checkpoints during training and scores them after workers shut down.
+    Admission is checked inside the handler; admitted atomic updates may finish
+    after the cutoff. No new tasks are dispatched after the cutoff.
     """
     overall_start = time.perf_counter()
     parameters = np.zeros(problem.dimension)
     group = (config.workers if config.method == "sync" else
              config.minibatch_gradients if config.method == "minibatch" else 1)
     rule = UpdateRule(group, config.threshold)
-    events, history = [], []
+    events, history, snapshots = [], [], []
     version = used = evaluation_seconds = queue_wait_seconds = dispatch_seconds = 0
+    accepted_count = in_budget_count = checkpoint_seconds = 0
     active, task_ids = {}, [0] * config.workers
     pool = WorkerPool(problem, config)
     startup_seconds = time.perf_counter() - overall_start
@@ -195,33 +211,45 @@ def run(problem, config):
     def dispatch(worker_id):
         nonlocal dispatch_seconds
         t = time.perf_counter()
+        if t >= deadline:
+            return False
         task_ids[worker_id] += 1
         active[worker_id] = (task_ids[worker_id], t)
         pool.submit(worker_id, task_ids[worker_id], version, parameters)
         dispatch_seconds += time.perf_counter() - t
+        return True
 
     def counts(in_budget_only=False):
-        counted = [e for e in events if e["in_budget"]] if in_budget_only else events
-        accepted = sum(e["accepted"] for e in events)
-        return dict(optimizer_updates=version, gradients_computed=len(counted),
-                    gradients_accepted=accepted, gradients_discarded=len(counted) - accepted,
+        computed = in_budget_count if in_budget_only else len(events)
+        return dict(optimizer_updates=version, gradients_computed=computed,
+                    gradients_accepted=accepted_count, gradients_discarded=computed - accepted_count,
                     gradients_used=used, gradients_pending=len(rule.buffer),
-                    training_examples_processed=len(counted) * config.sample_batch_size)
+                    training_examples_processed=computed * config.sample_batch_size)
 
     history.append(dict(elapsed_seconds=0.0, **initial_metrics, **counts()))
+    if config.evaluation_mode == "deferred":
+        snapshots.append(parameters.copy())
 
     def record():
-        nonlocal evaluation_seconds
+        nonlocal evaluation_seconds, checkpoint_seconds
         before = time.perf_counter()
         state = counts(in_budget_only=True)
-        metrics = problem.evaluate(parameters)
+        if config.evaluation_mode == "deferred":
+            snapshots.append(parameters.copy())
+            metrics = {}
+        else:
+            metrics = problem.evaluate(parameters)
         # x is when the snapshot was taken, not when expensive evaluation ended.
         history.append(dict(elapsed_seconds=before - start, **metrics, **state))
-        evaluation_seconds += time.perf_counter() - before
+        if config.evaluation_mode == "deferred":
+            checkpoint_seconds += time.perf_counter() - before
+        else:
+            evaluation_seconds += time.perf_counter() - before
 
-    def consume(message, in_budget):
-        nonlocal version, used
-        arrival = time.perf_counter()
+    def consume(message, draining=False):
+        nonlocal version, used, accepted_count, in_budget_count
+        arrival = _admission_time()
+        in_budget = not draining and arrival < deadline
         worker_id = message["worker_id"]
         if worker_id not in active or active[worker_id][0] != message["task_id"]:
             raise RuntimeError("Duplicate or unexpected worker task result")
@@ -230,6 +258,8 @@ def run(problem, config):
         if stale < 0 or not np.all(np.isfinite(message["gradient"])):
             raise FloatingPointError("Invalid gradient or snapshot version")
         accepted = in_budget and rule.accepts(stale)
+        in_budget_count += int(in_budget)
+        accepted_count += int(accepted)
         arrival_version = version
         updated = False
         if accepted:
@@ -262,8 +292,9 @@ def run(problem, config):
             queue_wait_seconds += time.perf_counter() - before
             now = time.perf_counter()
             if message is not None:
-                worker_id, updated = consume(message, now < deadline)
+                worker_id, updated = consume(message)
                 stop_updates = config.max_updates is not None and version >= config.max_updates
+                now = time.perf_counter()
                 if now < deadline and not stop_updates:
                     if config.method == "sync":
                         if updated:
@@ -281,15 +312,17 @@ def run(problem, config):
         train_end = time.perf_counter()
         budget_counts = counts(in_budget_only=True)
         # Final model evaluation and draining are outside the optimization budget.
-        final_metrics = problem.evaluate(parameters)
+        final_metrics = {} if config.evaluation_mode == "deferred" else problem.evaluate(parameters)
         history.append(dict(elapsed_seconds=train_end - start, **final_metrics, **budget_counts))
+        if config.evaluation_mode == "deferred":
+            snapshots.append(parameters.copy())
         drain_start = time.perf_counter()
         while active:
             if time.perf_counter() - drain_start > config.task_timeout:
                 raise TimeoutError("Timed out draining final worker tasks")
             message = pool.receive(0.05)
             if message is not None:
-                consume(message, False)
+                consume(message, draining=True)
         drain_seconds = time.perf_counter() - drain_start
     except BaseException:
         pool.close(force=True)
@@ -298,7 +331,16 @@ def run(problem, config):
         shutdown_start = time.perf_counter()
         pool.close()
     shutdown_seconds = time.perf_counter() - shutdown_start
-    event_frame = pd.DataFrame(events)
+    deferred_evaluation_seconds = 0.0
+    if config.evaluation_mode == "deferred":
+        scoring_start = time.perf_counter()
+        for entry, snapshot in zip(history, snapshots):
+            entry.update(problem.evaluate(snapshot))
+        deferred_evaluation_seconds = time.perf_counter() - scoring_start
+        final_metrics = {k: history[-1][k] for k in initial_metrics}
+    event_frame = pd.DataFrame(events, columns=EVENT_COLUMNS)
+    for name in ("accepted", "in_budget", "update_applied"):
+        event_frame[name] = event_frame[name].astype(bool)
     timing_rows = []
     for worker_id, pid in pool.ready.items():
         frame = event_frame[event_frame.worker_id == worker_id]
@@ -320,6 +362,9 @@ def run(problem, config):
         wall_clock_seconds=train_end - start, startup_seconds=startup_seconds,
         initial_evaluation_seconds=initial_evaluation_seconds,
         evaluation_seconds=evaluation_seconds, drain_seconds=drain_seconds,
+        deferred_evaluation_seconds=deferred_evaluation_seconds,
+        checkpoint_seconds=checkpoint_seconds,
+        timing_policy="handler_admission_v2",
         shutdown_seconds=shutdown_seconds, end_to_end_seconds=time.perf_counter() - overall_start,
         mean_staleness=float(event_frame.loc[event_frame.in_budget, "staleness"].mean())
             if event_frame.in_budget.any() else 0.0,
@@ -336,7 +381,7 @@ def run(problem, config):
         delivery_latency_seconds=float(event_frame.result_delivery_seconds.sum()),
         clean_shutdown=all(p.exitcode == 0 for p in pool.processes))
     result = RealResult(config, pd.DataFrame(history), event_frame, pd.DataFrame(timing_rows),
-                        parameters.copy(), summary)
+                        parameters.copy(), summary, np.asarray(snapshots) if snapshots else None)
     audit(result)
     return result
 
@@ -355,6 +400,8 @@ def audit(result):
         (e.staleness == e.arrival_version - e.snapshot_version).all(),
         (e.version_after == e.arrival_version + e.update_applied.astype(int)).all(),
         not e.duplicated(["worker_id", "task_id"]).any(), s["clean_shutdown"],
+        (e.loc[e.in_budget, "arrival_seconds"] < result.config.time_budget).all(),
+        (e.dispatched_seconds < result.config.time_budget).all(),
     ]
     if not all(checks):
         raise AssertionError(f"Result accounting failed: {checks}")

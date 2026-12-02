@@ -58,6 +58,8 @@ def hardware_info():
 
 def aggregate(raw):
     keys = ["dataset", "method", "method_label", "workers", "scenario", "threshold", "effective_batch_size"]
+    if "study_phase" in raw.columns:
+        keys += ["study_phase", "batch_regime", "learning_rate", "sample_batch_size"]
     metrics = [c for c in ("training_loss", "validation_loss", "validation_accuracy", "test_loss", "test_accuracy",
                            "wall_clock_seconds", "end_to_end_seconds", "startup_seconds", "optimizer_updates",
                            "gradients_computed", "gradients_computed_in_budget", "gradients_accepted",

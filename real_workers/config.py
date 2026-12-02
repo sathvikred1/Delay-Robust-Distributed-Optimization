@@ -20,12 +20,21 @@ class WorkerConfig:
     # Test/debug option: bound completed updates without replacing the time budget.
     max_updates: int | None = None
     worker_delays: tuple[float, ...] | None = None
+    evaluation_mode: str = "online"
+    study_phase: str = ""
+    batch_regime: str = ""
 
     def __post_init__(self):
         if self.method not in {"sync", "async", "filtered", "minibatch"}:
             raise ValueError("Unknown method")
         if self.scenario not in {"natural", "moderate", "severe"}:
             raise ValueError("Unknown delay scenario")
+        if self.evaluation_mode not in {"online", "deferred"}:
+            raise ValueError("Unknown evaluation mode")
+        if self.study_phase not in {"", "primary", "scaling", "sensitivity"}:
+            raise ValueError("Unknown study phase")
+        if self.batch_regime not in {"", "native", "matched"}:
+            raise ValueError("Unknown batch regime")
         for key in ("time_budget", "learning_rate", "evaluation_interval", "startup_timeout",
                     "task_timeout", "shutdown_timeout"):
             if not math.isfinite(getattr(self, key)) or getattr(self, key) <= 0:
@@ -61,7 +70,10 @@ class WorkerConfig:
 
     @property
     def run_id(self):
-        return f"{self.method}_tau{self.threshold}_w{self.workers}_{self.scenario}_s{self.seed}"
+        base = f"{self.method}_tau{self.threshold}_w{self.workers}_{self.scenario}_s{self.seed}"
+        if self.study_phase:
+            return base + f"__{self.study_phase}_{self.batch_regime}_lr{self.learning_rate:g}_b{self.sample_batch_size}"
+        return base
 
     def metadata(self):
         return dict(asdict(self), run_id=self.run_id, method_label=self.method_label,

@@ -1,0 +1,20 @@
+{
+  "method": "sync",
+  "workers": 8,
+  "scenario": "severe",
+  "seed": 201,
+  "time_budget": 3.0,
+  "learning_rate": 0.1,
+  "sample_batch_size": 128,
+  "threshold": null,
+  "minibatch_gradients": 4,
+  "evaluation_interval": 0.05,
+  "startup_timeout": 60.0,
+  "task_timeout": 30.0,
+  "shutdown_timeout": 5.0,
+  "max_updates": null,
+  "worker_delays": null,
+  "evaluation_mode": "deferred",
+  "study_phase": "sensitivity",
+  "batch_regime": "matched"
+}

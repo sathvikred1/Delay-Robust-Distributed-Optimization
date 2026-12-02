@@ -140,6 +140,13 @@ def verify(directory):
                 current_run = run_id
             state = totals.setdefault(run_id, dict(computed=0, accepted=0, used_updates=0,
                 in_budget=0, stale=0, after=0, compute_seconds=0.0, staleness_sum=0, max_staleness=0))
+            group = int(protocol.workers) if protocol.method == "sync" else int(protocol.minibatch_gradients) if protocol.method == "minibatch" else 1
+            cumulative = state["accepted"] + e.accepted.astype(int).cumsum()
+            if not e.update_applied.eq(e.accepted & cumulative.mod(group).eq(0)).all():
+                errors.append(f"Incorrect accepted-gradient grouping: {run_id}")
+            previous = np.r_[state["used_updates"], e.version_after.to_numpy()[:-1]]
+            if not np.array_equal(e.arrival_version.to_numpy(), previous):
+                errors.append(f"Noncontiguous model-version sequence: {run_id}")
             state["computed"] += len(e)
             state["accepted"] += int(e.accepted.sum())
             state["used_updates"] += int(e.update_applied.sum())
@@ -165,6 +172,16 @@ def verify(directory):
             errors.append("Incorrect model-version transition")
         if (frame.accepted & ~frame.in_budget).any():
             errors.append("After-budget gradient applied")
+        budgets = frame.run_id.map(protocols.time_budget)
+        if (frame.in_budget & frame.arrival_seconds.ge(budgets)).any():
+            errors.append("In-budget event timestamp exceeds admission deadline")
+        if frame.dispatched_seconds.ge(budgets).any():
+            errors.append("Task dispatched at or after admission deadline")
+        for run_id, e in frame.groupby("run_id", sort=False):
+            threshold = protocols.loc[run_id].threshold
+            expected = e.in_budget & (e.staleness.le(threshold) if pd.notna(threshold) else True)
+            if not e.accepted.eq(expected).all():
+                errors.append(f"Acceptance predicate differs: {run_id}")
         if not (frame.start_seconds <= frame.finish_seconds).all() or not (frame.finish_seconds <= frame.arrival_seconds).all():
             errors.append("Nonmonotonic process timestamps")
     for row in raw.itertuples():

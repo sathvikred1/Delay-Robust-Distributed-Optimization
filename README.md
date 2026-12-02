@@ -12,6 +12,8 @@ processes, real datasets, and measured execution times on one computer.
 
 ## Start here
 
+- [Final conference paper and reproduction](paper/README.md) — IEEE manuscript, editable source, and the 171-run final study.
+- [Final measured study report](reports/final_study_report.md) — five-seed comparisons, matched batches, scaling, and validation-only sensitivity.
 - [Project explanation and speaking notes](Experimental%20findings%20and%20results%20report.md) — a plain-language introduction.
 - [Experiment report](reports/real_worker_experiment_report.md) — setup, results, and limitations.
 - [Professor demo](reports/demo.md) — a 5–7 minute walkthrough.
@@ -31,6 +33,20 @@ python run_real_workers.py --full
 python generate_real_worker_plots.py
 streamlit run dashboard/app.py
 ```
+
+The final paper uses a separate, resumable experiment protocol:
+
+```bash
+python run_final_study.py --dry-run
+python run_final_study.py --output results/final_study_new
+```
+
+This performs 171 runs: 120 primary, 15 additional worker-scaling, and 36
+validation-only learning-rate checks. Primary/scaling budgets are 10 seconds;
+sensitivity budgets are 3 seconds. Native and matched batches are kept separate.
+Model checkpoints are copied during training and scored afterward. Follow the
+[paper instructions](paper/README.md) to audit, regenerate, and compile it.
+The dashboard exposes the final study's phase, batch regime, and learning rate.
 
 The first full run downloads CoverType. Existing measurements are preserved:
 repeating a default experiment command saves a timestamped run under
@@ -77,7 +93,7 @@ Scaling is fitted on training data only. All models start at zero, with learning
 rate 0.05 and L2 regularization 0.001. Sampling uses reproducible per-worker streams;
 operating-system scheduling still changes asynchronous arrival order and timing.
 
-## Results and figures
+## Historical short-run results and figures
 
 <!-- REAL_WORKER_FINDINGS_START -->
 On the recorded Apple M2, vanilla async's natural-execution throughput was 4,046, 7,244, 10,386, 10,322 gradients/s for 1, 2, 4, and 8 workers. Throughput flattened between 4 and 8 workers.
@@ -95,7 +111,7 @@ The full results are in [the report](reports/real_worker_experiment_report.md) a
 validation accuracy/time, throughput, staleness, thresholds, slow workers,
 simulation comparison, loss/gradients, loss/examples, worker timeline, and loss/updates.
 
-## How to read the results
+## How to read the historical results
 
 These are short experiments using real processes on **one physical machine**.
 They do not measure a networked cluster. Periodic model evaluation counts toward
@@ -120,6 +136,8 @@ established winner. Random row splits also limit claims about new geographic are
 | `dashboard/app.py` | Interactive results explorer; values come from measured CSVs. |
 | `results/real_workers/` | Full CSVs, configuration, hardware, final models, and audit reports. |
 | `results/real_workers/quick/` | Small demonstration results. |
+| `results/final_study/` | New frozen 171-run protocol, immutable runs, deferred checkpoints, models, and audits. |
+| `paper/` | Final IEEE LaTeX manuscript, generated tables/figures, provenance, PDF, and source ZIP. |
 | `plots/real_workers/` | Main presentation figures in PNG and PDF. |
 | `reports/` | Research report, explanation, demo, presentation outline, semester progress, and checks. |
 | `src/`, `experiments/`, `main.py` | Original simulation and shared logistic-regression/update code. |
