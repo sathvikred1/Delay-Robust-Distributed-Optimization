@@ -8,6 +8,8 @@ __pycache__/
 data/cache/
 .streamlit/secrets.toml
 paper/output/main.*
+# Raw final-study event parts stay local until separate dataset publication.
+results/final_study/runs/**/gradient_event_parts/*.csv.gz
 # Full event CSVs exceed GitHub's file limit. All rows are versioned losslessly
 # in gradient_event_parts/*.csv.gz; the archive tool restores the exact CSV.
 results/real_workers/gradient_events.csv

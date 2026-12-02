@@ -47,6 +47,10 @@ sensitivity budgets are 3 seconds. Native and matched batches are kept separate.
 Model checkpoints are copied during training and scored afterward. Follow the
 [paper instructions](paper/README.md) to audit, regenerate, and compile it.
 The dashboard exposes the final study's phase, batch regime, and learning rate.
+The branch includes the paper, models, checkpoints, compact results, and audit
+records. The 3.4 GiB raw event archive is retained locally; see the
+[final-study artifact notes](results/final_study/README.md) before running the
+full event audit from a fresh clone.
 
 The first full run downloads CoverType. Existing measurements are preserved:
 repeating a default experiment command saves a timestamped run under
