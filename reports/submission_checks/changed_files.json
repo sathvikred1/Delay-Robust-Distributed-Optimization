@@ -1,5 +1,6 @@
 [
   "README.md",
+  "docs/reproducibility.md",
   "paper/README.md",
   "paper/build_provenance.json",
   "paper/figures/early_progress.pdf",
@@ -55,10 +56,20 @@
   "reports/submission_checks/pytest_unsandboxed.txt",
   "reports/submission_checks/visual_inspection.json",
   "reports/submission_readiness.md",
+  "results/final_study/README.md",
   "results/final_study/experiment_summary.md",
   "scripts/build_final_paper.py",
   "scripts/package_final_paper.py",
   "scripts/verify_final_pdf.py",
   "scripts/verify_final_study.py",
-  "scripts/verify_submission_evidence.py"
+  "scripts/verify_real_worker_models.py",
+  "scripts/verify_submission_evidence.py",
+  "scripts/write_real_worker_report.py",
+  "verification/environment.json",
+  "verification/final_models.json",
+  "verification/matched_severe_recomputed.csv",
+  "verification/numerical_evidence.json",
+  "verification/package_checks.json",
+  "verification/package_tests.txt",
+  "verification/software_tests.txt"
 ]

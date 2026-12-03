@@ -13,10 +13,10 @@
   "manuscript_sources": {
     "main.tex": "33749c867fa39adb61534751bccc8623e207559377bffee22477d2bc4bedd926",
     "references.bib": "e34e497ec1c27e98cdfbfc7a4ee52792cedb317d821a8987855fa27b8f2ae6b1",
-    "README.md": "bcf5f91c437f9d525b0bfbed5e239598ab2edcca0c383de50c4f301dfa05ad5a"
+    "README.md": "7c7b64e71b83a29ba39de6af55e74e9a303d94616754432b2c4aaaad83dfd1ca"
   },
   "analysis_sources": {
-    "scripts/build_final_paper.py": "ef4f61b2802614cc365506b2302c6db7919d5de95a3390dda9fc4993fc9a3592",
+    "scripts/build_final_paper.py": "7b8cbc96d91cacecdd943cfe98c1b8c0ec3e9fc87460474fa5ec2d57489c8bad",
     "real_workers/final_analysis.py": "3114c2f9e0c6e54582e076481c74f7339fb9ce55a5180006b2376ee9c20f34f3"
   },
   "curves": "Last observed checkpoint at union of actual recorded coordinates; common seed support; sample SD; approximately 50-ms recording",

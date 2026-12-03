@@ -155,3 +155,21 @@ on all 171 runs and 45 strata (`submission_checks/editorial_numerical_evidence.j
 
 The current PDF and ZIP receive fresh mechanical, visual and clean-extraction
 checks; their exact hashes are in `paper/output/source_build_verification.json`.
+
+## Submission package documentation cleanup
+
+The root README now centers on the final 171-run study. Detailed setup, data
+preparation, saved-result reproduction, new training and verification commands
+are in `docs/reproducibility.md`. The ZIP has one `delay_robust_sgd_source/` root
+folder and includes selected technical checks under `verification/`. Auxiliary
+project notes and submission-preparation reports remain in the repository and
+are excluded from the submission ZIP. Local Markdown links were checked.
+
+The model scorer now accepts `--report` so the documented verification command
+preserves the saved historical audit. Fresh tests passed: 49 in the repository,
+48 with one expected historical-fixture skip in the extracted ZIP. All 171 final
+models were rescored successfully, including 135 test-scored models, with an exact
+dataset fingerprint match. The documented generation command recreated all six
+PNG figures byte-for-byte and matched every table value. The extracted manuscript
+compiled to eight pages with identical page renders. The final PDF itself was
+not changed by this packaging/documentation cleanup.

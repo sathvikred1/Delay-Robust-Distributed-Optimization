@@ -272,8 +272,7 @@ we have not reproduced the papers' full algorithms or optimality guarantees.
 - CoverType data: https://scikit-learn.org/stable/modules/generated/sklearn.datasets.fetch_covtype.html
 
 See README.md for installation, exact commands, event-log restoration, and protected
-output directories. Use reports/demo.md for the 5–7 minute demonstration
-and reports/presentation_outline.md to prepare classroom slides.
+output directories. See docs/reproducibility.md for the final-study workflow.
 '''
     path = ROOT / "reports/real_worker_experiment_report.md"
     path.write_text(text)

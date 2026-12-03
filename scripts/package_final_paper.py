@@ -6,6 +6,7 @@ from pathlib import Path
 import zipfile
 
 ROOT=Path(__file__).resolve().parents[1]
+PACKAGE_ROOT="delay_robust_sgd_source"
 
 
 def sha(path):
@@ -32,8 +33,8 @@ def package(results,output):
     paths=[manuscript/"main.tex",manuscript/"references.bib",manuscript/"README.md",
            manuscript/"build_provenance.json",pdf,pdf_check,ROOT/"README.md",ROOT/"requirements.txt",
            ROOT/"requirements-real-workers-lock.txt",ROOT/"run_final_study.py",
-           ROOT/"reports/final_study_report.md",ROOT/"reports/submission_readiness.md"]
-    paths.extend(p for p in (ROOT/"reports/submission_checks").glob("*")
+           ROOT/"reports/final_study_report.md",ROOT/"docs/reproducibility.md"]
+    paths.extend(p for p in (ROOT/"verification").glob("*")
                  if p.is_file() and p.suffix in {".json",".txt",".csv"})
     paths.extend(ROOT.glob("*.py"))
     for folder in (manuscript/"generated",manuscript/"figures",manuscript/"tables",
@@ -44,7 +45,7 @@ def package(results,output):
     names=["experiment_config.json","hardware_info.json","raw_results.csv","aggregate_results.csv",
            "training_history.csv","worker_timing.csv","final_models.npz","artifact_verification.json",
            "model_verification.json","checkpoint_verification.json","software_verification.json",
-           "software_test_output.txt","experiment_summary.md"]
+           "software_test_output.txt"]
     entries={str(p.relative_to(ROOT)):p for p in paths}
     entries.update({f"results/final_study/{name}":results/name for name in names})
     entries["results/final_study/README.md"]=ROOT/"results/final_study/README.md"
@@ -61,32 +62,34 @@ def package(results,output):
             entries[f"results/final_study/runs/{representative}/{name}"]=folder/name
     global_index=results/"gradient_event_parts/index.json"
     entries["results/final_study/gradient_event_parts/index.json"]=global_index
-    inventory=dict(format_version=1,package_kind="compact editable paper source and numerical evidence",
+    inventory=dict(format_version=2,package_kind="implementation, paper source and compact numerical evidence",
+        archive_root=PACKAGE_ROOT+"/",hash_paths_relative_to="extracted project folder",
         included_sha256={name:sha(path) for name,path in sorted(entries.items())},
         excluded=["556 per-run raw gradient event parts (about 3.4 GiB); absent from the compact repository and ZIP; no external download published",
                   "Per-run checkpoint arrays except the representative run; all final models and global scored histories are included",
+                  "Ancillary project notes and local troubleshooting logs; retained in the repository",
                   "Downloaded dataset cache and Python environment"],
         historical_audit_scope="Saved full-archive audits are historical evidence; this packaging step does not rerun them",
         regenerate="python run_final_study.py --output results/final_study_new (from the extracted root)",
-        full_results_directory=str(results),
+        results_directory="results/final_study",
         event_csv_sha256=json.loads((results/"gradient_event_parts/index.json").read_text())["csv_sha256"])
     output.parent.mkdir(parents=True,exist_ok=True)
     with zipfile.ZipFile(output,"w",compression=zipfile.ZIP_DEFLATED,compresslevel=6) as bundle:
         for name,path in sorted(entries.items()):
-            bundle.write(path,name)
-        bundle.writestr("SOURCE_PACKAGE_INVENTORY.json",json.dumps(inventory,indent=2)+"\n")
-        bundle.writestr("COMPACT_PACKAGE.txt",
+            bundle.write(path,f"{PACKAGE_ROOT}/{name}")
+        bundle.writestr(f"{PACKAGE_ROOT}/SOURCE_PACKAGE_INVENTORY.json",json.dumps(inventory,indent=2)+"\n")
+        bundle.writestr(f"{PACKAGE_ROOT}/COMPACT_PACKAGE.txt",
             "This is the editable paper source and compact numerical evidence package.\n"
             "It contains final models, global checkpoint histories, tables, figures, protocol, source snapshots, and audit reports.\n"
             "It omits 556 raw event parts (about 3.4 GiB) and per-run checkpoint arrays except one representative run.\n"
             "The omitted events are also absent from a fresh clone; no external archive download link is published.\n"
             "Full historical event/checkpoint audits require the original archive. A fresh experiment regenerates complete artifacts.\n"
-            "Saved audits are historical evidence; separate submission checks state what was independently repeated.\n"
-            "See paper/README.md and SOURCE_PACKAGE_INVENTORY.json for reproduction and checksums.\n")
+            "Saved audits are historical evidence; verification/ contains additional scoped checks.\n"
+            "Start with README.md, then docs/reproducibility.md for exact commands and SOURCE_PACKAGE_INVENTORY.json for checksums.\n")
     # Check every packaged byte against the inventory rather than trusting zip CRC only.
     with zipfile.ZipFile(output) as bundle:
         for name,expected in inventory["included_sha256"].items():
-            if hashlib.sha256(bundle.read(name)).hexdigest()!=expected:
+            if hashlib.sha256(bundle.read(f"{PACKAGE_ROOT}/{name}")).hexdigest()!=expected:
                 raise AssertionError(f"Package checksum mismatch: {name}")
     (manuscript/"output/source_package_inventory.json").write_text(json.dumps(inventory,indent=2)+"\n")
     print(f"Verified {len(entries)} packaged files: {output} ({output.stat().st_size:,} bytes)")

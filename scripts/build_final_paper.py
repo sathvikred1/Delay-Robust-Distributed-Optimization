@@ -165,7 +165,7 @@ def build(results, paper):
     ax.grid(alpha=.2)
     save(fig,"sensitivity",all_sensitivity)
 
-    # A reproducible, full-horizon view is retained for presentations/supplement.
+    # A reproducible, full-horizon view is retained as a supplementary view.
     fig,axes=plt.subplots(1,2,figsize=(7.05,2.45),sharey=True)
     for ax,regime in zip(axes,("native","matched")):
         curves(ax,severe_history[severe_history.batch_regime.eq(regime)])
@@ -335,7 +335,7 @@ Sensitivity is exploratory and validation-only. It does not change the primary r
 
 ## Verification
 
-Saved historical audit records (preserved, not rerun by this generator): {audit['runs_checked']} runs; {audit['events_checked']:,} events; {audit['snapshot_versions_checked']:,} snapshot-version fingerprints audited. The saved model audit reports {models['models_checked']} final models independently rescored; {models['test_models_checked']} primary/scaling models include test scores. The saved software record reports {tests['passed_tests']} passing tests. See `reports/submission_readiness.md` for independent submission checks. The compact publication omits 556 raw event parts (about 3.4 GiB); repeating the full historical event/all-file audit requires that original archive, for which no download link is provided, or a fresh experiment. Dataset SHA256: `{manifest['dataset']['sha256']}`.
+Saved historical audit records (preserved, not rerun by this generator): {audit['runs_checked']} runs; {audit['events_checked']:,} events; {audit['snapshot_versions_checked']:,} snapshot-version fingerprints audited. The saved model audit reports {models['models_checked']} final models independently rescored; {models['test_models_checked']} primary/scaling models include test scores. The saved software record reports {tests['passed_tests']} passing tests. See `docs/reproducibility.md` for verification commands and artifact coverage. The compact publication omits 556 raw event parts (about 3.4 GiB); repeating the full historical event/all-file audit requires that original archive, for which no download link is provided, or a fresh experiment. Dataset SHA256: `{manifest['dataset']['sha256']}`.
 
 ## Interpretation and limits
 
