@@ -1,0 +1,15 @@
+{
+  "python": "3.13.9 | packaged by Anaconda, Inc. | (main, Oct 21 2025, 19:11:29) [Clang 20.1.8 ]",
+  "platform": "macOS-26.2-arm64-arm-64bit-Mach-O",
+  "packages": {
+    "numpy": "2.3.5",
+    "scipy": "1.16.3",
+    "scikit-learn": "1.7.2",
+    "pandas": "2.3.3",
+    "matplotlib": "3.10.6",
+    "threadpoolctl": "3.5.0",
+    "pytest": "8.4.2",
+    "streamlit": "1.51.0"
+  },
+  "measurement_environment": "results/final_study/hardware_info.json and requirements-real-workers-lock.txt; preserved separately"
+}

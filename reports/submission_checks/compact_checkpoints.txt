@@ -1,0 +1,1 @@
+{'passed': True, 'runs_checked': 171, 'files_checksummed': 1026, 'checkpoint_states_checked': 28673, 'checkpoints_rescored_per_run': 'first, middle, final', 'errors': [], 'scope': 'Available compact-checkout files and checkpoints only; historical event audit not repeated', 'complete_archive_verified': False, 'missing_event_parts': 556}

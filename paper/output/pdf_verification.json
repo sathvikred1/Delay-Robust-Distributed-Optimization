@@ -1,174 +1,45 @@
 {
   "passed": true,
-  "pages": 7,
-  "pdf_sha256": "1b8fa22c367ccc5f9286bfbac72a9a989a6aef9c9d034c6f21ee432f52ac9111",
+  "pages": 8,
+  "pdf_sha256": "25a21b2839550b04f2caf4050a745a24e546abfd311bc9d4ffa23c15f7725861",
+  "manuscript_source_sha256": {
+    "paper/main.tex": "33749c867fa39adb61534751bccc8623e207559377bffee22477d2bc4bedd926",
+    "paper/references.bib": "e34e497ec1c27e98cdfbfc7a4ee52792cedb317d821a8987855fa27b8f2ae6b1",
+    "paper/build_provenance.json": "4be2e12d22ac2fa3b24e313dd25553f2a6dbfd35935f6d05d0f84f63587d833a"
+  },
   "all_fonts_embedded": true,
   "font_rows": [
-    {
-      "name": "/IHAIZV+NimbusRomNo9L-Regu",
-      "type": "/Type1",
-      "embedded": true
-    },
-    {
-      "name": "/BZIVMZ+NimbusRomNo9L-ReguItal",
-      "type": "/Type1",
-      "embedded": true
-    },
-    {
-      "name": "/IXFAWU+NimbusRomNo9L-MediItal",
-      "type": "/Type1",
-      "embedded": true
-    },
-    {
-      "name": "/TQTHRL+NimbusRomNo9L-Medi",
-      "type": "/Type1",
-      "embedded": true
-    },
-    {
-      "name": "/YEUUOC+CMMI10",
-      "type": "/Type1",
-      "embedded": true
-    },
-    {
-      "name": "/AKHCZK+CMMI7",
-      "type": "/Type1",
-      "embedded": true
-    },
-    {
-      "name": "/VDVGTR+CMSY10",
-      "type": "/Type1",
-      "embedded": true
-    },
-    {
-      "name": "/CAFSZL+MSBM10",
-      "type": "/Type1",
-      "embedded": true
-    },
-    {
-      "name": "/DDIEWW+CMR7",
-      "type": "/Type1",
-      "embedded": true
-    },
-    {
-      "name": "/FKPJSN+CMR10",
-      "type": "/Type1",
-      "embedded": true
-    },
-    {
-      "name": "/PVTTLK+CMEX10",
-      "type": "/Type1",
-      "embedded": true
-    },
-    {
-      "name": "/JAGKKY+CMSY5",
-      "type": "/Type1",
-      "embedded": true
-    },
-    {
-      "name": "/NOMARO+CMMI5",
-      "type": "/Type1",
-      "embedded": true
-    },
-    {
-      "name": "/KPXLOM+CMSY7",
-      "type": "/Type1",
-      "embedded": true
-    },
-    {
-      "name": "/UTACNV+MSAM10",
-      "type": "/Type1",
-      "embedded": true
-    },
-    {
-      "name": "/FZDNHS+CMSY8",
-      "type": "/Type1",
-      "embedded": true
-    },
-    {
-      "name": "/DZGKAF+CMR8",
-      "type": "/Type1",
-      "embedded": true
-    },
-    {
-      "name": "/GJMHKB+CMMI8",
-      "type": "/Type1",
-      "embedded": true
-    },
-    {
-      "name": "/NITCSQ+CMSY6",
-      "type": "/Type1",
-      "embedded": true
-    },
-    {
-      "name": "/UBBQTN+CMR6",
-      "type": "/Type1",
-      "embedded": true
-    },
-    {
-      "name": "/CTWWHN+DejaVuSans-Oblique",
-      "type": "/Type0",
-      "embedded": true
-    },
-    {
-      "name": "/EISDZC+DejaVuSans",
-      "type": "/Type0",
-      "embedded": true
-    },
-    {
-      "name": "/LPOGEQ+NimbusMonL-Regu",
-      "type": "/Type1",
-      "embedded": true
-    },
-    {
-      "name": "/CTWWHN+DejaVuSans-Oblique",
-      "type": "/Type0",
-      "embedded": true
-    },
-    {
-      "name": "/BLNTCI+DejaVuSans",
-      "type": "/Type0",
-      "embedded": true
-    },
-    {
-      "name": "/EQWDWA+DejaVuSans",
-      "type": "/Type0",
-      "embedded": true
-    },
-    {
-      "name": "/FDTBXX+DejaVuSans",
-      "type": "/Type0",
-      "embedded": true
-    },
-    {
-      "name": "/CTWWHN+DejaVuSans-Oblique",
-      "type": "/Type0",
-      "embedded": true
-    },
-    {
-      "name": "/CYTFQF+DejaVuSans",
-      "type": "/Type0",
-      "embedded": true
-    }
+    "IHAIZV+NimbusRomNo9L-Regu            Type 1C           Custom           yes yes yes      4  0",
+    "BZIVMZ+NimbusRomNo9L-ReguItal        Type 1C           Custom           yes yes yes      5  0",
+    "IXFAWU+NimbusRomNo9L-MediItal        Type 1C           Custom           yes yes yes      6  0",
+    "TQTHRL+NimbusRomNo9L-Medi            Type 1C           Custom           yes yes yes      7  0",
+    "YEUUOC+CMMI10                        Type 1C           Builtin          yes yes yes     22  0",
+    "AKHCZK+CMR10                         Type 1C           Builtin          yes yes yes     23  0",
+    "VDVGTR+CMMI7                         Type 1C           Builtin          yes yes yes     24  0",
+    "CAFSZL+CMSY10                        Type 1C           Builtin          yes yes yes     25  0",
+    "DDIEWW+MSBM10                        Type 1C           Builtin          yes yes yes     26  0",
+    "FKPJSN+CMR7                          Type 1C           Builtin          yes yes yes     27  0",
+    "PVTTLK+CMEX10                        Type 1C           Builtin          yes yes yes     28  0",
+    "JAGKKY+CMSY5                         Type 1C           Builtin          yes yes yes     29  0",
+    "NOMARO+CMMI5                         Type 1C           Builtin          yes yes yes     30  0",
+    "KPXLOM+CMSY7                         Type 1C           Builtin          yes yes yes     31  0",
+    "UTACNV+MSAM10                        Type 1C           Builtin          yes yes yes     32  0",
+    "FZDNHS+CMSY8                         Type 1C           Builtin          yes yes yes     55  0",
+    "DZGKAF+CMR8                          Type 1C           Builtin          yes yes yes     56  0",
+    "GJMHKB+CMMI8                         Type 1C           Builtin          yes yes yes     57  0",
+    "NITCSQ+CMSY6                         Type 1C           Builtin          yes yes yes     58  0",
+    "UBBQTN+CMR6                          Type 1C           Builtin          yes yes yes     59  0",
+    "GCWXDV+DejaVuSans-Oblique            CID TrueType      Identity-H       yes yes yes     61  0",
+    "BMQQDV+DejaVuSans                    CID TrueType      Identity-H       yes yes yes     68  0",
+    "LPOGEQ+NimbusMonL-Regu               Type 1C           Custom           yes yes yes    117  0",
+    "GCWXDV+DejaVuSans-Oblique            CID TrueType      Identity-H       yes yes yes     84  0",
+    "BMQQDV+DejaVuSans                    CID TrueType      Identity-H       yes yes yes     91  0",
+    "BMQQDV+DejaVuSans                    CID TrueType      Identity-H       yes yes yes    104  0",
+    "BMQQDV+DejaVuSans                    CID TrueType      Identity-H       yes yes yes    122  0",
+    "GCWXDV+DejaVuSans-Oblique            CID TrueType      Identity-H       yes yes yes    135  0",
+    "BMQQDV+DejaVuSans                    CID TrueType      Identity-H       yes yes yes    142  0"
   ],
   "author_order_verified": true,
-  "visual_inspection": "All seven pages rendered at 2000 pixels and visually inspected; no clipping, overlap, or missing glyphs observed.",
-  "errors": [],
-  "pages_visually_reviewed": [
-    1,
-    2,
-    3,
-    4,
-    5,
-    6,
-    7
-  ],
-  "render_sha256": {
-    "1": "41426c09c623defc870e8bd129d2f9e6d6b5cb30c8083b5e99bf619b4f0d192c",
-    "2": "a44109850c2a9492d67aa12e46581fa545062163a92bf1e9c081dafbe352eddb",
-    "3": "021f1e942af33e93b69d8661b53b1ead435eed3bf7f7b697f9bb227b623ff00f",
-    "4": "575b821d70beab1c97183ed597ae9a259551dbf558e400802c36e4b549ba5c89",
-    "5": "902f913c0ed1e4e4c8b001ff0bd1f63c5f80bcf4de26524d19a0e355bcab456d",
-    "6": "714fe5fa07e4e7f849e191b2624952ec58c80e0e185884396e0d28280dc06b89",
-    "7": "594d38cefb760c5d249c467bdc9b68ee9287d8d945d4f8e2f1a7f36d2b4ddb2e"
-  }
+  "visual_inspection": "Required separately: render and inspect every page",
+  "errors": []
 }

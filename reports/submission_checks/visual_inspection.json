@@ -1,0 +1,26 @@
+{
+  "passed": true,
+  "pdf_sha256": "25a21b2839550b04f2caf4050a745a24e546abfd311bc9d4ffa23c15f7725861",
+  "pages_inspected": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+  ],
+  "render_command": "pdftoppm -scale-to 1600 -png paper/output/delay_robust_sgd_paper.pdf /tmp/delay-editorial-final-pages/page",
+  "observations": "All eight pages inspected. New literature table uses readable ragged-right cells. Five manuscript figures, three original experimental/protocol tables, equations, citations, references and equal contributions retained. No clipping or overlap observed.",
+  "final_page_render_sha256": {
+    "page-1.png": "fa256bda251323999f569086525fd998817b0b660a37c0d3b22519022419eab3",
+    "page-2.png": "5d60bb4247c514adc92beddff7398852fa67ac1964c4533419f6662a7c32c3bd",
+    "page-3.png": "c1b4f73c284a8623e0f820b5ea62e97e4cc5c9b0f88eb941b26667b613fc73a7",
+    "page-4.png": "a1385409f1bd6f921c3f7d8107801ffde63664b533cc8369a5b13a66e9bc0020",
+    "page-5.png": "4a6f56c776fe55ffc0e8e49935cf0daf6d7e7cc174016de439701f06510fe2ef",
+    "page-6.png": "0d5077754985ab9a3b76c691731be0b0b184cf082dc7a854c26089bc12f82ce0",
+    "page-7.png": "8161a94fad4972484c13afd70470130fbb13dba8b697a4a2950c519d816d0bb1",
+    "page-8.png": "77954daf4aaa73fe3eb564edc718e0cb23d614775175af876c57de99659ba75a"
+  }
+}

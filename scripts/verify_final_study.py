@@ -15,7 +15,7 @@ from real_workers.data import load_dataset
 from scripts.verify_real_worker_models import score_split
 
 
-def verify(directory,cache_dir):
+def verify(directory,cache_dir,compact=False,report_path=None):
     directory=Path(directory)
     manifest=json.loads((directory/"experiment_config.json").read_text())
     if not manifest["complete"]:
@@ -23,6 +23,7 @@ def verify(directory,cache_dir):
     raw=pd.read_csv(directory/"raw_results.csv")
     errors=[]
     checkpoints=files=0
+    missing=[]
     with threadpool_limits(limits=1):
         data=load_dataset(manifest["dataset"]["name"],cache_dir)
         if data.metadata["sha256"]!=manifest["dataset"]["sha256"]:
@@ -31,6 +32,9 @@ def verify(directory,cache_dir):
             folder=directory/"runs"/row.run_id
             complete=json.loads((folder/"run_complete.json").read_text())
             for name,expected in complete["files"].items():
+                if compact and not (folder/name).exists() and name.startswith("gradient_event_parts/") and name.endswith(".csv.gz"):
+                    missing.append(f"{row.run_id}/{name}")
+                    continue
                 files+=1
                 if sha256(folder/name)!=expected:
                     errors.append(f"Changed per-run artifact: {row.run_id}/{name}")
@@ -60,7 +64,13 @@ def verify(directory,cache_dir):
     report=dict(passed=not errors,runs_checked=len(raw),files_checksummed=files,
                 checkpoint_states_checked=checkpoints,checkpoints_rescored_per_run="first, middle, final",
                 errors=errors)
-    (directory/"checkpoint_verification.json").write_text(json.dumps(report,indent=2)+"\n")
+    if compact:
+        report.update(scope="Available compact-checkout files and checkpoints only; historical event audit not repeated",
+                      complete_archive_verified=not missing,missing_event_parts=len(missing),
+                      omitted_event_paths=missing)
+    destination=Path(report_path) if report_path else directory/("compact_checkpoint_verification.json" if compact else "checkpoint_verification.json")
+    destination.parent.mkdir(parents=True,exist_ok=True)
+    destination.write_text(json.dumps(report,indent=2)+"\n")
     if errors:
         raise AssertionError(errors)
     return report
@@ -70,5 +80,8 @@ if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--results",default="results/final_study")
     parser.add_argument("--cache-dir",default="data/cache")
+    parser.add_argument("--compact",action="store_true",help="Check available files and checkpoints; explicitly report omitted raw event parts")
+    parser.add_argument("--report",help="Write a separate report without replacing the historical audit")
     args=parser.parse_args()
-    print(verify(args.results,args.cache_dir))
+    report=verify(args.results,args.cache_dir,args.compact,args.report)
+    print({k:v for k,v in report.items() if k!="omitted_event_paths"})
