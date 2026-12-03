@@ -1,0 +1,20 @@
+note: Running TeX ...
+note: downloading array.sty
+warning: main.tex:48: Underfull \hbox (badness 2818) in paragraph at lines 47--48
+warning: main.tex:89: Underfull \hbox (badness 6445) in paragraph at lines 87--89
+warning: main.tex:152: Underfull \vbox (badness 10000) has occurred while \output is active
+note: Running BibTeX on main.aux ...
+note: Rerunning TeX because bibtex was run ...
+warning: main.tex:48: Underfull \hbox (badness 2818) in paragraph at lines 47--48
+warning: main.tex:89: Underfull \hbox (badness 6445) in paragraph at lines 87--89
+warning: main.tex:152: Underfull \vbox (badness 10000) has occurred while \output is active
+note: Rerunning TeX because "main.out" changed ...
+warning: main.tex:48: Underfull \hbox (badness 2818) in paragraph at lines 47--48
+warning: main.tex:89: Underfull \hbox (badness 6445) in paragraph at lines 87--89
+warning: main.tex:152: Underfull \vbox (badness 10000) has occurred while \output is active
+warning: warnings were issued by the TeX engine; use --print and/or --keep-logs for details.
+note: Running xdvipdfmx ...
+note: Writing `paper/output/main.log` (14.0146484375 KiB)
+note: Writing `paper/output/main.blg` (379 B)
+note: Writing `paper/output/main.pdf` (369.5712890625 KiB)
+note: Skipped writing 3 intermediate files (use --keep-intermediates to keep them)

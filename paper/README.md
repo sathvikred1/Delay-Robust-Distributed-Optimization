@@ -135,7 +135,7 @@ its output redirected to a new review log, and copy `experiment_config.json`,
 that directory to `verify_real_worker_models.py`. Its report is written alongside
 those copies. Do not reinterpret an old success JSON as a newly executed check.
 
-## Attribution
+## Code attribution and algorithm adaptations
 
 The algorithmic references are Mishchenko et al. (NeurIPS 2022), Maranjyan,
 Tyurin, and Richtarik (ICML 2025), and Attia, Gaash, and Koren (ICML 2025), cited
@@ -145,8 +145,26 @@ the complete adaptive algorithms. CoverType is Jock Blackard's UCI dataset
 uses the UCI dataset cited in the bibliography. NumPy, SciPy, scikit-learn, pandas,
 Matplotlib, threadpoolctl, pytest, and Streamlit provide library functionality;
 their versions are documented in the dependency files. IEEEtran provides the
-publication layout and Tectonic/TeX supplies compilation resources. No downloaded
-dataset or third-party library source is redistributed in this package.
+publication layout and Tectonic/TeX supplies compilation resources. The downloaded
+datasets and installed library environments are omitted from this package.
+
+The following mapping identifies the external mathematical resources and the
+project-specific implementation choices. These are algorithmic adaptations;
+the mapping does not assert that an upstream source file was copied.
+
+| Resource | Project files | Adaptation or use |
+| --- | --- | --- |
+| [Mishchenko et al., 2022](https://papers.neurips.cc/paper_files/paper/2022/hash/029df12a9363313c3e41047844ecad94-Abstract-Conference.html) | `real_workers/engine.py`, `real_workers/config.py` | Immediate asynchronous updates provide a baseline; the project uses a fixed learning rate instead of the paper's delay-adaptive schedule. |
+| [Ringmaster ASGD, 2025](https://proceedings.mlr.press/v267/maranjyan25b.html) | `src/update_rule.py`, `real_workers/engine.py` | Non-cancelling acceptance mechanism, with inclusive tau=2/5/10 corresponding to strict R=3/6/11; no computation cancellation or theoretical parameter prescription. |
+| [Attia et al., 2025](https://proceedings.mlr.press/v267/attia25a.html) | `src/update_rule.py`, `real_workers/engine.py` | Fixed B=4, tau=5 collection instead of strict freshness, the age-two experimental policy, or the adaptive quantile sweep. |
+| scikit-learn and UCI datasets | `real_workers/data.py` | Library acquisition, stratified splits, train-only standardization, binary class-2 target and intercept preparation; no synthetic fallback. |
+| NumPy, SciPy and Python multiprocessing | `real_workers/engine.py`, `src/objective.py` | Library kernels, shared memory and process/queue APIs; project timing, checkpoint and accounting rules are described in the manuscript. |
+| Matplotlib, pandas and IEEEtran | `scripts/build_final_paper.py`, `paper/main.tex` | Library-based figures/tables and the conference document class; generated outputs use the frozen final-study evidence. |
+
+`real_workers/final_study.py` defines the local 171-run protocol and persistence;
+`tests/` and `scripts/verify_*.py` provide project verification. The exact source
+snapshot used for the measurements is included separately. The implemented
+methods are not the motivating authors' complete reference implementations.
 
 The prepared dataset fingerprint, split hashes, source snapshot, hardware, package
 versions, shuffled run order, checkpoints, and compression checksums are saved in

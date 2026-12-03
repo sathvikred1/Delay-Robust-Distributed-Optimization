@@ -1,0 +1,25 @@
+{
+  "scope": "Focused non-exhaustive survey; no systematic-search procedure claimed",
+  "sources": [
+    {
+      "work": "Mishchenko et al. (2022)",
+      "url": "https://papers.neurips.cc/paper_files/paper/2022/file/029df12a9363313c3e41047844ecad94-Paper-Conference.pdf",
+      "pdf_sha256": "2262e55cfb86887f180d4dbf7a08c2f9049daad9cd83ecd047bd7e6423c73ecd",
+      "locations": "Assumption 1; Theorem 3; Fig. 1"
+    },
+    {
+      "work": "Ringmaster ASGD (2025)",
+      "url": "https://raw.githubusercontent.com/mlresearch/v267/main/assets/maranjyan25b/maranjyan25b.pdf",
+      "pdf_sha256": "77526abc9de7d8da53445a0dc4d9778c2b6315fc08b06581ae56060d22f1679f",
+      "locations": "Assumptions 1.1\u20131.3; Algorithms 4\u20135; Appendix G"
+    },
+    {
+      "work": "Attia et al. (2025)",
+      "url": "https://raw.githubusercontent.com/mlresearch/v267/main/assets/attia25a/attia25a.pdf",
+      "pdf_sha256": "935d4f01d4c3cde6b2a09e9959b05072a291a403ffae14f58b30402dfe3ae58b",
+      "locations": "Sections 2.1\u20132.2 and 5; Algorithms 1\u20132"
+    }
+  ],
+  "memory_observations": "Analytical payload and aggregation storage only; no peak-memory or bandwidth benchmark claimed",
+  "code_provenance": "External mathematical sources and library uses mapped to project files; independent-authorship assertion not inferred from Git history"
+}

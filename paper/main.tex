@@ -1,6 +1,6 @@
 \documentclass[conference]{IEEEtran}
 \usepackage[T1]{fontenc}
-\usepackage{amsmath,amssymb,booktabs,graphicx,url}
+\usepackage{amsmath,amssymb,booktabs,graphicx,url,array}
 \usepackage[hidelinks]{hyperref}
 \hypersetup{
  pdftitle={An Empirical Study of Delay-Robust SGD on a Single-Machine Parameter Server},
@@ -33,6 +33,10 @@ Our contribution is an auditable experimental study, not a new optimization algo
 The study addresses four questions: how slow workers affect progress within a fixed training budget; how filtering changes useful work and staleness; whether mini-batching behaves differently when effective batches are matched; and how throughput changes with the number of local workers. We interpret results within the tested hardware, objective, and timing policy. A single-machine experiment cannot establish performance on a networked cluster or the optimal-time guarantees of the motivating papers.
 
 \section{Related Work and Implementation Scope}
+\subsection{Survey Scope and Organization}
+This is a focused, non-exhaustive survey of three works directly relevant to the policies compared here. We select them for their distinct responses to delayed gradients: delay-adaptive step sizes in Mishchenko et al.~\cite{mishchenko2022}, staleness filtering in Ringmaster~\cite{ringmaster2025}, and asynchronous mini-batching in Attia et al.~\cite{attia2025}. This taxonomy connects assumptions and guarantees to implementable server decisions. It does not claim systematic coverage of asynchronous optimization, federated learning, or decentralized training. Dataset and software references support the experiment rather than extending that algorithmic survey.
+
+\subsection{Approaches and Implementation Scope}
 Mishchenko et al.~\cite{mishchenko2022} analyze asynchronous SGD under arbitrary delays using worker-count-dependent guarantees and delay-adaptive step sizes. Ringmaster ASGD~\cite{ringmaster2025} rejects gradients beyond a staleness threshold; its Algorithm~4 allows obsolete work to finish, whereas Algorithm~5 can stop such computations. Our filtered mode follows the non-cancelling update mechanism after the threshold translation established below. We use experimental step sizes and do not instantiate the paper's optimality prescriptions.
 
 Attia et al.~\cite{attia2025} develop asynchronous mini-batching and a quantile-adaptive sweep. Their Algorithm~1 collects gradients for the current optimizer query; the practical experimental variant permits two optimizer updates of age. Our policy admits up to five updates and always aggregates four accepted gradients. It therefore studies a related fixed policy, not either exact variant or the adaptive Algorithm~2.
@@ -40,9 +44,23 @@ Attia et al.~\cite{attia2025} develop asynchronous mini-batching and a quantile-
 These distinctions determine what the experiments can support. Real processes and a different dataset extend the empirical setting, but do not substitute for implementing an adaptive algorithm. The paper-to-code mapping is explicit: synchronous and vanilla async provide baselines; filtered async implements the Ringmaster Algorithm~4 mechanism with configurable parameters; fixed mini-batching is an independently declared variant. No convergence theorem is inferred from the unit tests or the measured loss curves.
 
 \subsection{Critical Comparison}
-The theoretical results address different measures of progress. Mishchenko et al.~\cite{mishchenko2022} bound optimization error using the number of workers rather than the largest delay, with assumptions on the objective and stochastic oracle. Their delay-adaptive step sizes differ from our common fixed rate. Ringmaster~\cite{ringmaster2025} instead targets time to stationarity under heterogeneous computation times, assuming a smooth, lower-bounded objective and unbiased gradients with bounded variance. Its guarantees require prescribed thresholds and step sizes; an empirical cutoff alone does not inherit optimality. Attia et al.~\cite{attia2025} obtain delay-quantile guarantees under stochastic-oracle and objective assumptions. Their adaptive sweep addresses unknown delays, whereas our fixed group and cutoff cannot adapt to a changing delay distribution.
+The theoretical results address different measures of progress. Mishchenko et al.~\cite{mishchenko2022} bound optimization error using the number of workers rather than the largest delay, with assumptions on the objective and stochastic oracle. Their delay-adaptive step sizes differ from our common fixed rate. Ringmaster~\cite{ringmaster2025} instead targets time to stationarity under heterogeneous computation times, assuming a smooth, lower-bounded objective and unbiased gradients with bounded variance. Its guarantees require prescribed thresholds and step sizes; an empirical cutoff alone does not inherit optimality. Attia et al.~\cite{attia2025} obtain delay-quantile guarantees with an unbiased, bounded-variance oracle and delays independent of gradient randomness. Their adaptive sweep addresses unknown delays, whereas our fixed group and cutoff cannot adapt to a changing delay distribution.
+
+\begin{table*}[t]
+\caption{Focused literature comparison. Published guarantees depend on their stated assumptions and parameter choices; none is established by our local benchmark.}
+\label{tab:literature}\centering\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.91in}>{\raggedright\arraybackslash}p{2.05in}>{\raggedright\arraybackslash}p{1.68in}>{\raggedright\arraybackslash}p{1.84in}}\toprule
+Work / approach & Assumptions and theoretical target & Published empirical setting & Relation to our implementation\\\midrule
+Mishchenko et al.~\cite{mishchenko2022}: adaptive steps & Convex/nonconvex guarantees under objective and oracle conditions; smooth-case analysis assumes delays independent of sampled data. Error bounds depend on worker count rather than maximum delay. & Synthetic least-squares with random data and tuned step sizes (Fig.~1). & Vanilla async is a baseline; our fixed learning rate does not reproduce the delay-adaptive schedule.\\[3pt]
+Ringmaster~\cite{ringmaster2025}: filtering & Smooth, lower-bounded objective; unbiased, bounded-variance gradients. Prescribed threshold and step size give optimal-time guarantees in its computation models. & Emulated heterogeneous workers; quadratic and MNIST neural-network tasks (Appendix~G). & Inclusive cutoffs map to non-cancelling Algorithm~4; cancellation and theoretical parameter selection are omitted.\\[3pt]
+Attia et al.~\cite{attia2025}: mini-batching & Unbiased, bounded-variance oracle; gradient-independent delays and objective-specific conditions. Bounds depend on delay quantiles; an adaptive sweep avoids prior quantile knowledge. & Fashion-MNIST neural network; simulated schedules with 40/160/640 workers and tuned rates/groups (Sec.~5). & Fixed group of four and cutoff five replace fresh-query collection, the age-two experimental variant, and the adaptive sweep.\\\bottomrule
+\end{tabular}
+\end{table*}
 
 The systems costs also differ. Sync imposes a barrier each round. Vanilla async avoids that barrier but communicates one result per immediate update. Non-cancelling filtering still computes and delivers rejected vectors; cancellation can save obsolete work but requires interruption support. Mini-batching amortizes optimizer updates across accepted results while still delivering individual worker messages. None of these mechanisms removes our queue serialization or shared-memory contention. Consequently, the published error and time guarantees motivate the comparison but cannot predict its measured gradients per second. Our loss curves test practical behavior for one objective and timing regime, rather than providing a numerical replication of the published bounds.
+
+Table~\ref{tab:literature} also explains why published endpoint accuracies or speedups cannot be numerically matched to our CoverType results: objectives, worker counts, timing models, and tuning differ. For our implementation, a $p$-parameter snapshot and returned gradient each carry $O(p)$ numeric values; aggregation adds an $O(p)$ accumulator and a buffer of $O(Gp)$ values for group size $G$. Shared training arrays avoid one full dataset copy per worker, although each worker materializes its sampled batch. These are analytical storage/payload observations, excluding Python and queue overhead, not measured peak-memory or network-bandwidth results.
 
 \section{Objective and Update Policies}
 \subsection{Binary Logistic Regression}
@@ -131,6 +149,8 @@ Finally, the fixed mini-batch rule differs from the motivating paper, and Ringma
 
 \subsection{Reproduction Outcomes and Lessons}
 The successful outcome is an executable local comparison of all six declared policy variants, with saved models, seed-level measurements, and accounting checks. The severe-delay sync/async difference is qualitatively consistent with the straggler motivation in the literature; it does not reproduce a published speedup factor. No failed run is inferred from a policy's higher loss.
+
+A concrete debugging lesson concerns the admission deadline. We expected every result handled at or after the cutoff to be excluded from updates and in-budget throughput. The earlier check/use logic could become inconsistent when execution paused between a cutoff check and handler entry. A regression test forces an 80-ms handler pause with a 50-ms budget: the repaired implementation accepts no gradient, performs zero updates, and dispatches only the initial task. A controlled-clock test also excludes a result arriving exactly at 50 ms. The correction uses one handler-entry timestamp for admission and logging and refreshes time before dispatch. These tests isolate the boundary error; they do not show how often it affected earlier runs. The frozen final study uses the repaired timing policy, and historical measurements are not pooled with it.
 
 The incomplete reproduction concerns algorithm and system scope: we did not implement Attia et al.'s adaptive sweep, calibrate Ringmaster's theoretical parameters, or reproduce a multi-machine setting. Complete historical event verification also cannot be repeated from the compact package because its raw event parts are absent. These gaps remain explicit rather than being counted as successful replications.
 

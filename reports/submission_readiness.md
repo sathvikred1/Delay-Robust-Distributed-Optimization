@@ -16,22 +16,22 @@ hardware record, raw numerical result, final model, or checkpoint was modified.
 
 | Requirement | Status | Evidence and remaining action |
 | --- | --- | --- |
-| IEEE report of at least six pages | Pass | Seven US Letter pages; all fonts embedded; no Type 3 fonts or unresolved references. `paper/output/pdf_verification.json`. |
+| IEEE report of at least six pages | Pass | Eight US Letter pages; all fonts embedded; no Type 3 fonts or unresolved references. `paper/output/pdf_verification.json`. |
 | Correct title, author order, supplied affiliation | Pass | Both names and University of Georgia verified in PDF; no unverified contact details added. |
 | Individual contributions | Pass | Exact requested first-person equal-contribution statement, once, immediately before references. |
 | Background, formulation, methods, baselines | Pass | Sections I–IV; logistic objective, three equations, all six policy variants preserved. |
-| Critical literature survey | Pass | Section II compares assumptions, delay handling, guarantees, barriers, work/communication costs, and implementation scope using the existing cited papers. |
+| Critical literature survey | Pass | Section II states the focused selection rationale and taxonomy; Table I compares assumptions, theoretical targets, original empirical settings and implementation deviations. Analytical storage/payload costs are explicitly unmeasured. |
 | Setup and experimental protocol | Pass | Loader, frozen configuration grid/order, source hashes and 171 recorded rows agree. 120 primary, 15 scaling, 36 sensitivity; no sensitivity test scores. |
 | Results, comparisons and lessons | Pass | Sections V and VII compare endpoints and work axes, discuss published motivations without claiming theoretical replication, and explicitly identify incomplete reproduction. |
 | Limitations and future work | Pass | Local processes, short budgets, one task, descriptive seed statistics, unequal work, test reuse and adaptive-algorithm gaps disclosed. |
-| Figures, tables, equations and references | Pass | Every rendered page inspected; all five manuscript figures, three tables, equations and six references retained. Full-horizon supplementary figure also retained. |
+| Figures, tables, equations and references | Pass | Every rendered page inspected; all five manuscript figures, three original tables, equations and six references retained, plus a new literature-comparison table. Full-horizon supplementary figure also retained. |
 | Numerical aggregation and units | Pass | All 45 saved aggregate strata independently recomputed from 171 rows; sample SD uses ddof=1. `submission_checks/numerical_evidence.json`. |
 | Current software suite | Pass | `python -m pytest -q`: 49 passed in 30.83s in the final repository run. `submission_checks/pytest_final.txt`. |
 | Independent dataset/final-model scoring | Pass | Exact prepared-data fingerprint; 171 final models, including 135 test-scored primary/scaling models, match saved metrics. `submission_checks/model_verification.json`. |
 | Available checkpoint evidence | Pass within stated scope | 1,026 available per-run file hashes, 28,673 checkpoint structures, first/middle/final state rescoring for all 171 runs; no errors. `submission_checks/compact_checkpoints.json`. |
 | Complete historical raw-event audit | Partial | Saved success covers 22,519,464 events and 14,698,351 snapshot fingerprints. Not repeated: 556 event parts, approximately 3.4 GiB, are absent. Original archive required; no external download link is published. |
 | Reproducibility ZIP contents | Pass for compact reproduction | Actual implementation, tests, dependency versions, data acquisition, frozen configurations/seeds, final models, histories, tables/figures, representative run, logs, source snapshot and explicit omission notes. |
-| Clean ZIP extraction and source/PDF synchronization | Pass | Every inventory hash verified; extracted LaTeX compiles to seven pages, with text and page renders identical to the delivered PDF. `paper/output/source_build_verification.json`. |
+| Clean ZIP extraction and source/PDF synchronization | Pass | Every inventory hash verified; extracted LaTeX compiles to eight pages, with text and page renders identical to the delivered PDF. `paper/output/source_build_verification.json`. |
 
 ## Recomputed primary comparison
 
@@ -130,3 +130,28 @@ Generated figures/tables, reports, provenance, PDF and ZIP are refreshed from th
 same unchanged experiment. Detailed command outputs and the full modified-file list are under
 `reports/submission_checks/` (including `changed_files.json`); the final Git change
 inventory is also in the PR.
+
+## Final editorial alignment with the professor's full instructions
+
+The follow-up revision adds an explicit non-exhaustive survey scope and taxonomy,
+a source-checked literature comparison table, analytical memory/payload discussion,
+and the deadline debugging example with expected behavior, cause, correction and
+regression evidence. The paper is now eight pages. The README maps algorithmic
+adaptations and external library/data uses to actual project files; it does not
+infer independent code authorship from a missing upstream attribution. Source
+locations and original-paper PDF hashes are in
+`submission_checks/literature_review.json`.
+
+The two existing deadline regression tests were rerun for this editorial review:
+2 passed in 4.88s (`submission_checks/deadline_regressions.txt`). The earlier
+49-pass repository suite and 48-pass/one-skip extracted-package suite remain
+applicable evidence for unchanged software; they are not presented as newly rerun
+full suites. No Python implementation or test files, experimental artifacts,
+generated numerical tables, or figure bytes changed in this editorial revision.
+Only manuscript/README input hashes were refreshed in build provenance after
+checking that all existing measurement, generated-file and analysis-source hashes
+still match. The independent compact numerical checker was rerun successfully
+on all 171 runs and 45 strata (`submission_checks/editorial_numerical_evidence.json`).
+
+The current PDF and ZIP receive fresh mechanical, visual and clean-extraction
+checks; their exact hashes are in `paper/output/source_build_verification.json`.

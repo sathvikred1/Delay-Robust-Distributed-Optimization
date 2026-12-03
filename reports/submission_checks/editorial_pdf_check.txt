@@ -1,0 +1,14 @@
+{
+  "passed": true,
+  "pages": 8,
+  "pdf_sha256": "25a21b2839550b04f2caf4050a745a24e546abfd311bc9d4ffa23c15f7725861",
+  "manuscript_source_sha256": {
+    "paper/main.tex": "33749c867fa39adb61534751bccc8623e207559377bffee22477d2bc4bedd926",
+    "paper/references.bib": "e34e497ec1c27e98cdfbfc7a4ee52792cedb317d821a8987855fa27b8f2ae6b1",
+    "paper/build_provenance.json": "3c943957d124138b8653f7096c5161ddb6fff028f80ef4e0c0218c992fa0e865"
+  },
+  "all_fonts_embedded": true,
+  "author_order_verified": true,
+  "visual_inspection": "Required separately: render and inspect every page",
+  "errors": []
+}

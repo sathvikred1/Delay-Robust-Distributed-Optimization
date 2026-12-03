@@ -166,6 +166,10 @@ See [the archive notes](archive/week9/README.md) for inspection and reproduction
 
 ## Research background
 
+See [code attribution and algorithm adaptations](paper/README.md#code-attribution-and-algorithm-adaptations)
+for the paper-to-file mapping, external datasets/libraries, and the project-specific
+deviations from the motivating algorithms.
+
 Our filtering and batching experiments are inspired by:
 
 - Attia, Gaash, and Koren, [Faster Stochastic Optimization with Arbitrary Delays via Adaptive Asynchronous Mini-Batching](https://proceedings.mlr.press/v267/attia25a.html), ICML 2025.

@@ -1,16 +1,20 @@
 {
   "passed": true,
-  "pages": 7,
+  "pages": 8,
   "extracted_source_compiles": true,
   "extracted_source_text_matches_delivered_pdf": true,
   "all_page_renders_pixel_identical": true,
   "zip_crc_and_all_inventory_hashes_verified": true,
-  "inventory_files": 134,
+  "inventory_files": 141,
   "embedded_pdf_byte_identical": true,
-  "zip_sha256": "6e17e4eced9a74c268ba134d5223598fabf7d674c64c6c5cb91b07fa172da544",
-  "pdf_sha256": "c97a51f7b5aa1f96c9b73c33fc68f783608205201d5837de8e015352f8c49c79",
-  "extracted_suite": "48 passed, 1 skipped in 41.59s",
-  "skip_reason": "Optional historical quick-dashboard fixture omitted; full repository suite passes 49",
+  "zip_sha256": "21bdacb26b75afd08c9fbfde759b28f6a6edfb0d900b79b59a1db3d8c9e24175",
+  "pdf_sha256": "25a21b2839550b04f2caf4050a745a24e546abfd311bc9d4ffa23c15f7725861",
   "compact_numerical_audit_passed": true,
-  "complete_historical_event_audit_repeated": false
+  "complete_historical_event_audit_repeated": false,
+  "editorial_changes_only": true,
+  "software_sources_unchanged_from_commit": "4e493acffba6fc9190f2c63487a4920f0db6d77a",
+  "prior_repository_suite": "49 passed in 30.83s; not repeated for documentation-only edits",
+  "prior_extracted_suite": "48 passed, 1 skipped in 41.59s; same source and dependencies",
+  "skip_reason": "Optional historical quick-dashboard fixture omitted",
+  "targeted_deadline_suite": "2 passed in 4.88s; repeated during editorial review"
 }

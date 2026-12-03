@@ -1,0 +1,21 @@
+{
+  "passed": true,
+  "comparison_commit": "4e493acffba6fc9190f2c63487a4920f0db6d77a",
+  "unchanged_paths": [
+    "real_workers",
+    "src",
+    "tests",
+    "scripts",
+    "results/final_study",
+    "paper/generated",
+    "paper/figures",
+    "paper/tables",
+    "requirements.txt",
+    "requirements-real-workers-lock.txt"
+  ],
+  "changed_protected_files": [],
+  "full_software_suite_rerun": false,
+  "prior_full_suite": "49 passed in 30.83s; same implementation, dependencies and tests",
+  "targeted_deadline_tests": "2 passed in 4.88s",
+  "numerical_checker": "171 runs and 45 strata passed again"
+}
