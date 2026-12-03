@@ -67,11 +67,20 @@ def verify(pdf):
         errors.append("Incorrect author names/order")
     if "University of Georgia" not in normalized:
         errors.append("Missing supplied affiliation")
+    compact_text=re.sub(r"\s+", "", normalized).lower()
+    if compact_text.count("authorcontributions") != 1 or "We both contributed equally" not in normalized:
+        errors.append("Missing, duplicated, or incorrect Author Contributions section")
+    if compact_text.rfind("authorcontributions") > compact_text.rfind("references"):
+        errors.append("Author Contributions must precede the bibliography")
     if re.search(r"\b(TODO|TBD|PLACEHOLDER)\b|\?\?",text):
         errors.append("Unresolved manuscript placeholder or reference")
     if "612 x 792 pts" not in info:
         errors.append("Expected US Letter IEEE conference pages")
+    provenance=ROOT/"paper/build_provenance.json"
+    source_hashes={str(p.relative_to(ROOT)):hashlib.sha256(p.read_bytes()).hexdigest()
+                   for p in [ROOT/"paper/main.tex",ROOT/"paper/references.bib",provenance]}
     report=dict(passed=not errors,pages=pages,pdf_sha256=hashlib.sha256(pdf.read_bytes()).hexdigest(),
+                manuscript_source_sha256=source_hashes,
                 all_fonts_embedded=embedded,font_rows=font_rows,author_order_verified=not any("author" in e for e in errors),
                 visual_inspection="Required separately: render and inspect every page",errors=errors)
     (pdf.parent/"pdf_verification.json").write_text(json.dumps(report,indent=2)+"\n")

@@ -3,5 +3,14 @@
   "pages": 7,
   "extracted_source_compiles": true,
   "extracted_source_text_matches_delivered_pdf": true,
-  "zip_sha256": "3d14cc5f3cf7db11122078465951fc6f6644b76a1002ee5821accb4a243f008f"
+  "all_page_renders_pixel_identical": true,
+  "zip_crc_and_all_inventory_hashes_verified": true,
+  "inventory_files": 134,
+  "embedded_pdf_byte_identical": true,
+  "zip_sha256": "6e17e4eced9a74c268ba134d5223598fabf7d674c64c6c5cb91b07fa172da544",
+  "pdf_sha256": "c97a51f7b5aa1f96c9b73c33fc68f783608205201d5837de8e015352f8c49c79",
+  "extracted_suite": "48 passed, 1 skipped in 41.59s",
+  "skip_reason": "Optional historical quick-dashboard fixture omitted; full repository suite passes 49",
+  "compact_numerical_audit_passed": true,
+  "complete_historical_event_audit_repeated": false
 }

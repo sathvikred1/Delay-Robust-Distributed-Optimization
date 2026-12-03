@@ -1,0 +1,19 @@
+{
+  "passed": true,
+  "scope": "Compact evidence; no raw event audit or training rerun",
+  "runs_checked": 171,
+  "aggregate_strata_checked": 45,
+  "measurement_source_hashes_checked": 20,
+  "sample_sd_ddof": 1,
+  "primary_seeds": [
+    101,
+    102,
+    103,
+    104,
+    105
+  ],
+  "throughput": "in-budget returned gradients / measured training-clock seconds (not updates/s)",
+  "stale_rejection": "100 * stale rejections / in-budget returned gradients, averaged per seed",
+  "historical_event_audit_repeated": false,
+  "errors": []
+}

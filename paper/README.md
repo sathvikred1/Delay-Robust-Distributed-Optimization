@@ -15,10 +15,18 @@ department, location, and email fields are omitted.
   plus the exact run IDs used in each figure and table.
 - `../reports/final_study_report.md`: readable results and limitations.
 
-The compact source ZIP includes the global checkpoint history and final models;
-the full compressed event archive remains in `results/final_study/runs/`.
-No historical result directory is replaced. The source package's inventory states
-which data files it includes, so it cannot be mistaken for a full event archive.
+The compact source ZIP includes global checkpoint histories, final models, and
+one representative run's configuration, history, checkpoint arrays, and logs.
+It omits 556 compressed raw event parts (about 3.4 GiB), retained on the original
+experiment machine, and the other per-run checkpoint arrays. A fresh clone does
+not contain the original events. There is no published external archive download
+link. The source package inventory documents this boundary. Historical successful
+audits are preserved; new submission checks are recorded separately in
+`../reports/submission_checks/` and `../reports/submission_readiness.md`.
+
+For Overleaf, upload the entire extracted `paper/` directory, including
+`generated/`, `figures/`, and `references.bib`, and select `main.tex`. Keep these
+relative paths; uploading `main.tex` alone omits `generated/macros.tex`.
 
 ## Compile the existing manuscript
 
@@ -61,6 +69,15 @@ evaluation, persistence, and audit time. Run sequentially without simultaneous
 plots, tests, or compilation. Results depend on hardware and scheduling. Expected
 elapsed time is longer than the sum of training budgets.
 
+`requirements-real-workers-lock.txt` records the original measurement environment;
+`requirements.txt` gives compatible version ranges. The independent submission
+review used the versions in `reports/submission_checks/environment.json`. These
+environments are distinct; neither a seed nor a dependency lock fixes operating-
+system scheduling. Dataset acquisition is implemented by scikit-learn's
+`fetch_covtype`, cached under `data/cache` by default, with no synthetic fallback.
+Pass `--cache-dir /path/to/cache` to the experiment and scoring commands to use
+an existing cache. Preprocessing and split fingerprints are in the frozen manifest.
+
 An interrupted study can resume with the exact same sources and configurations:
 
 ```bash
@@ -86,6 +103,21 @@ python scripts/check_final_software.py --results results/final_study_new
 python scripts/build_final_paper.py --results results/final_study_new
 ```
 
+In a repository checkout, the included per-run models also permit a scoped check:
+
+```bash
+python scripts/verify_final_study.py --results results/final_study --compact \
+  --report reports/submission_checks/compact_checkpoints.json
+```
+
+This checks all available file hashes and checkpoint structures and rescores the
+first, middle, and final states of each run. It explicitly reports missing event
+parts and does not replace the saved full audit or verify omitted bytes. The
+compact ZIP includes only one representative per-run model, so this 171-run
+checkpoint command requires a repository checkout or freshly generated results.
+Final-model scoring and all tables/figures work with the ZIP alone. The generator
+reads saved audit records as prerequisites; generation is not a new event audit.
+
 After compiling, run `python scripts/verify_final_pdf.py` (requires `pdfinfo`, plus
 either Poppler's `pdffonts`/`pdftotext` or the Python `pypdf` package), render and inspect every page, then package
 the editable source with
@@ -96,6 +128,25 @@ test failure. The manuscript generator refuses incomplete or unverified results.
 It never reruns optimizers, tunes a rate, or scores sensitivity models on the test
 set. Test metrics for the primary/scaling models are retained for transparency;
 this test split had already been examined in the historical project.
+
+To retain the original software/model records during a review, run pytest with
+its output redirected to a new review log, and copy `experiment_config.json`,
+`raw_results.csv`, and `final_models.npz` into a temporary directory before passing
+that directory to `verify_real_worker_models.py`. Its report is written alongside
+those copies. Do not reinterpret an old success JSON as a newly executed check.
+
+## Attribution
+
+The algorithmic references are Mishchenko et al. (NeurIPS 2022), Maranjyan,
+Tyurin, and Richtarik (ICML 2025), and Attia, Gaash, and Koren (ICML 2025), cited
+in `references.bib`. The project declares simplified implementations rather than
+the complete adaptive algorithms. CoverType is Jock Blackard's UCI dataset
+(DOI 10.24432/C50K5N), acquired through scikit-learn. The Breast Cancer demonstration
+uses the UCI dataset cited in the bibliography. NumPy, SciPy, scikit-learn, pandas,
+Matplotlib, threadpoolctl, pytest, and Streamlit provide library functionality;
+their versions are documented in the dependency files. IEEEtran provides the
+publication layout and Tectonic/TeX supplies compilation resources. No downloaded
+dataset or third-party library source is redistributed in this package.
 
 The prepared dataset fingerprint, split hashes, source snapshot, hardware, package
 versions, shuffled run order, checkpoints, and compression checksums are saved in

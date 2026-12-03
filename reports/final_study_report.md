@@ -46,7 +46,7 @@ Sensitivity is exploratory and validation-only. It does not change the primary r
 
 ## Verification
 
-171 runs; 22,519,464 events; 14,698,351 snapshot-version fingerprints audited. All 171 saved final models independently rescored; 135 primary/scaling models include test scores. 49 software tests pass. Dataset SHA256: `8650e26a1d6811c2188929ff9cbfef3234c7600c4223966c48c0e873c234b929`.
+Saved historical audit records (preserved, not rerun by this generator): 171 runs; 22,519,464 events; 14,698,351 snapshot-version fingerprints audited. The saved model audit reports 171 final models independently rescored; 135 primary/scaling models include test scores. The saved software record reports 49 passing tests. See `reports/submission_readiness.md` for independent submission checks. The compact publication omits 556 raw event parts (about 3.4 GiB); repeating the full historical event/all-file audit requires that original archive, for which no download link is provided, or a fresh experiment. Dataset SHA256: `8650e26a1d6811c2188929ff9cbfef3234c7600c4223966c48c0e873c234b929`.
 
 ## Interpretation and limits
 

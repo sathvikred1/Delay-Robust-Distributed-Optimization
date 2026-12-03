@@ -1,0 +1,25 @@
+{
+  "passed": true,
+  "pdf_sha256": "c97a51f7b5aa1f96c9b73c33fc68f783608205201d5837de8e015352f8c49c79",
+  "pages_inspected": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "render_command": "pdftoppm -scale-to 1600 -png paper/output/delay_robust_sgd_paper.pdf /tmp/delay-submission-pdf/page",
+  "observations": "Every page inspected visually: IEEE two-column layout, readable equations, tables, figures, references, and first-person equal contributions before bibliography. No clipping or overlaps observed.",
+  "final_render_directory": "/tmp/delay-submission-pdf-final",
+  "final_page_render_sha256": {
+    "page-1.png": "f214706cd9d41477b0347ee992c67305cb5eb1a90f5290d475debbd0cd007899",
+    "page-2.png": "cb43627089fa2066d45953e74eaa97b8f0e6a9a9fc5077ef4cf039977820d22d",
+    "page-3.png": "e82a11857a3c4c75a1fdd23bc241feb6575cce3f5e938e75e75deb3cd7d82b36",
+    "page-4.png": "f722414c32c31040cd023f630498ff8273789e6104c5c0b7b853b4af6033257a",
+    "page-5.png": "3b60061e316631b2115953cf6852eee1976475cce8c70eb11096c32443f5c31a",
+    "page-6.png": "56b9ff92e4936b13501eac5de42fa1362c7a9733b2ae4037be0985af387ab1ba",
+    "page-7.png": "c803e3628018497d884b673c0403390b10cfc79fa3dd408753544e2f6f277f14"
+  }
+}

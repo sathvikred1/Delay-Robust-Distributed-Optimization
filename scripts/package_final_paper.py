@@ -23,13 +23,18 @@ def package(results,output):
     check=json.loads(pdf_check.read_text())
     if not check["passed"] or check["pdf_sha256"]!=sha(pdf):
         raise ValueError("PDF verification is missing, failed, or stale")
+    for name,expected in check.get("manuscript_source_sha256",{}).items():
+        if sha(ROOT/name)!=expected:
+            raise ValueError(f"PDF source verification is stale: {name}")
     for name in ("artifact_verification","model_verification","checkpoint_verification","software_verification"):
         if not json.loads((results/f"{name}.json").read_text())["passed"]:
             raise ValueError(f"Unverified results: {name}")
     paths=[manuscript/"main.tex",manuscript/"references.bib",manuscript/"README.md",
            manuscript/"build_provenance.json",pdf,pdf_check,ROOT/"README.md",ROOT/"requirements.txt",
            ROOT/"requirements-real-workers-lock.txt",ROOT/"run_final_study.py",
-           ROOT/"reports/final_study_report.md"]
+           ROOT/"reports/final_study_report.md",ROOT/"reports/submission_readiness.md"]
+    paths.extend(p for p in (ROOT/"reports/submission_checks").glob("*")
+                 if p.is_file() and p.suffix in {".json",".txt",".csv"})
     paths.extend(ROOT.glob("*.py"))
     for folder in (manuscript/"generated",manuscript/"figures",manuscript/"tables",
                    ROOT/"real_workers",ROOT/"src",ROOT/"experiments",ROOT/"scripts",ROOT/"tests",ROOT/"dashboard"):
@@ -42,13 +47,27 @@ def package(results,output):
            "software_test_output.txt","experiment_summary.md"]
     entries={str(p.relative_to(ROOT)):p for p in paths}
     entries.update({f"results/final_study/{name}":results/name for name in names})
+    entries["results/final_study/README.md"]=ROOT/"results/final_study/README.md"
     for p in (results/"source_snapshot").rglob("*"):
         if p.is_file():
             entries[f"results/final_study/source_snapshot/{p.relative_to(results/'source_snapshot')}"]=p
+    # A small, real run supplies representative configuration, logs and checkpoint
+    # arrays. Its completion marker/index intentionally still identify omitted events.
+    representative="async_tauNone_w8_severe_s101__primary_matched_lr0.05_b1024"
+    folder=results/"runs"/representative
+    if folder.exists():
+        for name in ("config.json","summary.json","training_history.csv","worker_timing.csv",
+                     "model.npz","run_complete.json","gradient_event_parts/index.json"):
+            entries[f"results/final_study/runs/{representative}/{name}"]=folder/name
+    global_index=results/"gradient_event_parts/index.json"
+    entries["results/final_study/gradient_event_parts/index.json"]=global_index
     inventory=dict(format_version=1,package_kind="compact editable paper source and numerical evidence",
         included_sha256={name:sha(path) for name,path in sorted(entries.items())},
-        excluded=["Per-run raw gradient event parts and checkpoints: retained in the full local results directory",
+        excluded=["556 per-run raw gradient event parts (about 3.4 GiB); absent from the compact repository and ZIP; no external download published",
+                  "Per-run checkpoint arrays except the representative run; all final models and global scored histories are included",
                   "Downloaded dataset cache and Python environment"],
+        historical_audit_scope="Saved full-archive audits are historical evidence; this packaging step does not rerun them",
+        regenerate="python run_final_study.py --output results/final_study_new (from the extracted root)",
         full_results_directory=str(results),
         event_csv_sha256=json.loads((results/"gradient_event_parts/index.json").read_text())["csv_sha256"])
     output.parent.mkdir(parents=True,exist_ok=True)
@@ -59,8 +78,10 @@ def package(results,output):
         bundle.writestr("COMPACT_PACKAGE.txt",
             "This is the editable paper source and compact numerical evidence package.\n"
             "It contains final models, global checkpoint histories, tables, figures, protocol, source snapshots, and audit reports.\n"
-            "It does not contain the large raw event archive or per-run checkpoint model arrays.\n"
-            "Full event/checkpoint audits require the original results/final_study/runs directory, or a fresh experiment.\n"
+            "It omits 556 raw event parts (about 3.4 GiB) and per-run checkpoint arrays except one representative run.\n"
+            "The omitted events are also absent from a fresh clone; no external archive download link is published.\n"
+            "Full historical event/checkpoint audits require the original archive. A fresh experiment regenerates complete artifacts.\n"
+            "Saved audits are historical evidence; separate submission checks state what was independently repeated.\n"
             "See paper/README.md and SOURCE_PACKAGE_INVENTORY.json for reproduction and checksums.\n")
     # Check every packaged byte against the inventory rather than trusting zip CRC only.
     with zipfile.ZipFile(output) as bundle:
